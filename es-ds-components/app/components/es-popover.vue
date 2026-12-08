@@ -99,7 +99,7 @@ const emit = defineEmits(['update:show']);
     @include border-radius.border-radius(variables.$popover-border-radius);
     box-shadow: variables.$popover-box-shadow;
     font-size: variables.$popover-font-size;
-    padding: variables.$popover-header-padding-y variables.$popover-header-padding-x;
+    padding: variables.$popover-body-padding-y variables.$popover-body-padding-x;
     width: 250px;
     z-index: variables.$zindex-popover;
 }

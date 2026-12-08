@@ -1553,12 +1553,12 @@ $popover-box-shadow:                0 1px 6px 0 rgba(34, 38, 51, 0.25) !default;
 $popover-header-bg:                 $popover-bg !default;
 $popover-header-color:              $white !default;
 $popover-header-font-weight:        $font-weight-bold !default;
-$popover-header-padding-y:          0.5rem !default;
-$popover-header-padding-x:          0.75rem !default;
+$popover-header-padding-y:          1rem !default;
+$popover-header-padding-x:          1rem !default;
 
 $popover-body-color:                $white !default;
-$popover-body-padding-y:            $popover-header-padding-y !default;
-$popover-body-padding-x:            1rem !default;
+$popover-body-padding-y:            0.5rem !default;
+$popover-body-padding-x:            0.75rem !default;
 
 $popover-arrow-width:               1.44rem !default;
 $popover-arrow-height:              0.9rem !default;
