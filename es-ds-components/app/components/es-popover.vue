@@ -95,10 +95,10 @@ const emit = defineEmits(['update:show']);
 }
 
 :deep(.es-popover-content) {
-    background-color: variables.$gray-900;
+    background-color: variables.$popover-bg;
     @include border-radius.border-radius(variables.$popover-border-radius);
     box-shadow: variables.$popover-box-shadow;
-    font-size: variables.$font-size-75;
+    font-size: variables.$popover-font-size;
     padding: variables.$popover-header-padding-y variables.$popover-header-padding-x;
     width: 250px;
     z-index: variables.$zindex-popover;
@@ -117,7 +117,7 @@ const emit = defineEmits(['update:show']);
 }
 
 :deep(.es-popover-arrow) {
-    fill: variables.$gray-900;
+    fill: variables.$popover-bg;
 }
 
 :deep(.es-popover-arrow--light) {
