@@ -126,9 +126,10 @@ onMounted(() => {
 }
 
 :deep(.es-tooltip-content) {
-    background-color: variables.$dark-blue;
+    background-color: variables.$gray-900;
     @include border-radius.border-radius(variables.$popover-border-radius);
     box-shadow: variables.$popover-box-shadow;
+    font-size: variables.$font-size-75;
     padding: variables.$popover-header-padding-y variables.$popover-header-padding-x;
     width: 250px;
     z-index: variables.$zindex-popover;
@@ -147,7 +148,7 @@ onMounted(() => {
 }
 
 :deep(.es-tooltip-arrow) {
-    fill: variables.$dark-blue;
+    fill: variables.$gray-900;
 }
 
 :deep(.es-tooltip-arrow--light) {

@@ -17,6 +17,7 @@ export default defineNuxtConfig({
         optimizeDeps: {
             include: [
                 'clipboard',
+                'maska/vue',
                 'motion-v',
                 'mitt',
                 '@phosphor-icons/vue',
