@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.3](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v8.0.2...es-ds-styles-v8.0.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* make Popover and Tooltip match latest designs ([#1813](https://github.com/EnergySage/es-ds/issues/1813)) ([6c8d328](https://github.com/EnergySage/es-ds/commit/6c8d3284bd657860f6ff8e025022492e685d1ffc))
+
 ## [8.0.2](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v8.0.1...es-ds-styles-v8.0.2) (2026-11-24)
 
 
