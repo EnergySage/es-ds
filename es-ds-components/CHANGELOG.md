@@ -1,5 +1,21 @@
 # Changelog
 
+## [8.0.3](https://github.com/EnergySage/es-ds/compare/es-ds-components-v8.0.2...es-ds-components-v8.0.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* make Popover and Tooltip match latest designs ([#1813](https://github.com/EnergySage/es-ds/issues/1813)) ([6c8d328](https://github.com/EnergySage/es-ds/commit/6c8d3284bd657860f6ff8e025022492e685d1ffc))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @energysage/es-ds-styles bumped from ^8.0.2 to ^8.0.3
+  * peerDependencies
+    * @energysage/es-ds-styles bumped from 8.0.2 to 8.0.3
+
 ## [8.0.2](https://github.com/EnergySage/es-ds/compare/es-ds-components-v8.0.1...es-ds-components-v8.0.2) (2026-11-24)
 
 
