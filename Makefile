@@ -8,6 +8,7 @@ dev: symlink
 symlink:
 	cd es-ds-styles; npm link
 	cd es-ds-components; npm link
+	cd es-ds-components; npm link --no-save @energysage/es-ds-styles
 	cd es-ds-docs; npm link @energysage/es-ds-styles @energysage/es-ds-components
 
 # Unlink local v3 docs site from local es-ds-styles and es-ds-components; restore to NPM versions
@@ -16,9 +17,11 @@ symlink:
 unlink:
 	cd es-ds-styles; npm unlink @energysage/es-ds-styles
 	cd es-ds-components; npm unlink @energysage/es-ds-components
+	cd es-ds-components; npm unlink --no-save @energysage/es-ds-styles
+	cd es-ds-components; npm install
 	cd es-ds-docs; npm unlink --no-save @energysage/es-ds-styles
 	cd es-ds-docs; npm unlink --no-save @energysage/es-ds-components
-	cd es-ds-docs npm install
+	cd es-ds-docs; npm install
 
 .PHONY: lint
 lint:

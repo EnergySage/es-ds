@@ -186,6 +186,7 @@ onMounted(async () => {
                             class="w-100"
                             href="https://www.energysage.com/"
                             outline
+                            size="sm"
                             target="_blank"
                             variant="dark-bg">
                             About EnergySage
@@ -320,6 +321,7 @@ onMounted(async () => {
                             class="w-100"
                             href="https://www.energysage.com/"
                             outline
+                            size="sm"
                             target="_blank">
                             About EnergySage
                         </es-button>

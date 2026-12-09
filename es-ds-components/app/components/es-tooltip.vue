@@ -126,10 +126,11 @@ onMounted(() => {
 }
 
 :deep(.es-tooltip-content) {
-    background-color: variables.$dark-blue;
+    background-color: variables.$popover-bg;
     @include border-radius.border-radius(variables.$popover-border-radius);
     box-shadow: variables.$popover-box-shadow;
-    padding: variables.$popover-header-padding-y variables.$popover-header-padding-x;
+    font-size: variables.$popover-font-size;
+    padding: variables.$popover-body-padding-y variables.$popover-body-padding-x;
     width: 250px;
     z-index: variables.$zindex-popover;
 }
@@ -147,7 +148,7 @@ onMounted(() => {
 }
 
 :deep(.es-tooltip-arrow) {
-    fill: variables.$dark-blue;
+    fill: variables.$popover-bg;
 }
 
 :deep(.es-tooltip-arrow--light) {
