@@ -17,7 +17,7 @@ const test2Selected = ref('first');
 const radioButtonPropTableRows = [
     ['name', 'String', 'n/a', 'Required. Name of radio group'],
     ['value', 'Any', 'n/a', 'Required. Value of radio button'],
-    ['id', 'String', 'n/a', 'Required.'],
+    ['id', 'String', 'generated', "Optional. The input's id, which links its label to it. Generated if not given."],
     ['disabled', 'Boolean', 'false', 'When present, it specifies that the radio button should be disabled.'],
     ['inline', 'Boolean', 'false', 'When present, it specifies that the radio buttons should be displayed inline.'],
     [
@@ -31,7 +31,12 @@ const radioButtonPropTableRows = [
 
 // Name, Type, Default, Description
 const radioButtonGroupPropTableRows = [
-    ['id', 'String', 'n/a', 'Required.'],
+    [
+        'id',
+        'String',
+        'n/a',
+        "Optional. The fieldset's id, for jump links; its legend gets `${id}-legend`, which can take focus.",
+    ],
     ['label', 'String', 'n/a', 'Required. Corresponds to the legend value describing the group'],
     ['name', 'String', `''`, 'Required, if using the default slot. Maps to the name for each radio input'],
     [

@@ -2,26 +2,22 @@
 interface IProps {
     name: string;
     value: any;
-    id: string;
+    // Links the label to the input; generated when not given.
+    id?: string;
     disabled?: boolean;
     inline?: boolean;
     displayName?: string;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
+    id: undefined,
     disabled: false,
     inline: false,
     displayName: '',
 });
 
-// Need to define the implicit emit from v-model, so that it can also get fired
-// from the label clicks
-const emit = defineEmits(['update:modelValue']);
-function handleRadioButtonClick() {
-    if (!props.disabled) {
-        emit('update:modelValue', props.value);
-    }
-}
+const generatedId = useId();
+const inputId = computed(() => props.id ?? generatedId);
 
 // Similar to the API of https://bootstrap-vue.org/docs/components/form-radio#changing-the-option-field-names
 // the value can be a string, number, or simple object. Avoid using complex types in values.
@@ -34,20 +30,19 @@ const isChecked = computed(() => props.value === model.value);
     <div
         class="custom-control custom-radio"
         :class="{ 'custom-control-inline': props.inline }">
+        <!-- A click on the label, or an arrow key, changes the input, which updates the v-model once -->
         <input
-            :id="id"
-            v-model="model"
-            :disabled="props.disabled"
-            type="radio"
-            :name="props.name"
-            class="custom-control-input"
-            :value="props.value"
+            :id="inputId"
             :checked="isChecked"
-            @click="handleRadioButtonClick" />
+            class="custom-control-input"
+            :disabled="props.disabled"
+            :name="props.name"
+            type="radio"
+            :value="props.value"
+            @change="model = props.value" />
         <label
             class="custom-control-label"
-            :for="id"
-            @click="handleRadioButtonClick">
+            :for="inputId">
             <slot>
                 {{ displayName }}
             </slot>
