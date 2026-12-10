@@ -47,6 +47,14 @@ describe('EsRadioButton label', () => {
         expect(wrapper.find('label').text()).toBe('Apple');
     });
 
+    it('links the label to the input with a generated id when the id given is empty', async () => {
+        const wrapper = await mountRadio({ id: '' });
+        const inputId = wrapper.find('input').attributes('id');
+
+        expect(inputId).toBeTruthy();
+        expect(wrapper.find('label').attributes('for')).toBe(inputId);
+    });
+
     it('links the label to the input with the id given', async () => {
         const wrapper = await mountRadio({ id: 'fruit-apple' });
 

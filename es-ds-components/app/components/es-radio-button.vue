@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<IProps>(), {
 });
 
 const generatedId = useId();
-const inputId = computed(() => props.id ?? generatedId);
+const inputId = computed(() => props.id || generatedId);
 
 // Similar to the API of https://bootstrap-vue.org/docs/components/form-radio#changing-the-option-field-names
 // the value can be a string, number, or simple object. Avoid using complex types in values.

@@ -89,7 +89,8 @@ than people assume:
 - Tests sit next to what they test, named `<file>.test.ts`. `vitest.config.ts` only picks up
   `app/components/**/*.test.ts`, `app/composables/**/*.test.ts` and `app/utils/**/*.test.ts`, and `package.json`'s
   `files` keeps `*.test.ts` out of the published package.
-- Composable and util tests run in the plain `node` environment and need no setup.
+- Composable and util tests run in the plain `node` environment. One that needs a DOM, such as one that mounts an app
+  to run watchers, starts with `// @vitest-environment happy-dom` on line 1, as the autocomplete composable tests do.
 - Component tests run in the `nuxt` project, so auto-imports (`useId`, `computed`) and globally registered `es-*`
   components resolve. Mount with `mountSuspended` from `@nuxt/test-utils/runtime`, not `mount` from
   `@vue/test-utils`. `es-data-table.test.ts` is the reference.
