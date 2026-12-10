@@ -35,7 +35,7 @@ make unlink                   # Restore to NPM versions
 make lint                     # Lint all packages
 make format                   # Format code in components and docs
 make typecheck                # Run TypeScript checks
-make test                     # Run tests (styles only currently)
+make test                     # Build es-ds-styles, then run es-ds-components' Vitest suite
 ```
 
 **Building:**
@@ -71,6 +71,69 @@ make build                    # Build all packages
 - TypeScript is enabled with type checking
 - ESLint + Prettier for code formatting
 - Uses Plus Jakarta Sans font family
+
+## Testing
+
+Unit tests use Vitest, in es-ds-components: `cd es-ds-components && npm test`, or `make test` from the root. A Vitest test
+costs milliseconds, so write one for any behavior that can be observed without a real browser. That covers far more
+than people assume:
+
+- Rendered markup, element structure, attributes, text content
+- Props, defaults, prop → DOM wiring, slots (including scoped and named)
+- Computed properties and conditional rendering (`v-if` / `v-show` gates)
+- Emitted events, and click/input/change handlers via `trigger()` or `setValue()`
+- Pure functions, formatters and composables
+
+### Vitest conventions
+
+- Tests sit next to what they test, named `<file>.test.ts`. `vitest.config.ts` only picks up
+  `app/components/**/*.test.ts`, `app/composables/**/*.test.ts` and `app/utils/**/*.test.ts`, and `package.json`'s
+  `files` keeps `*.test.ts` out of the published package.
+- Composable and util tests run in the plain `node` environment and need no setup.
+- Component tests run in the `nuxt` project, so auto-imports (`useId`, `computed`) and globally registered `es-*`
+  components resolve. Mount with `mountSuspended` from `@nuxt/test-utils/runtime`, not `mount` from
+  `@vue/test-utils`. `es-data-table.test.ts` is the reference.
+- Stub Nuxt composables with `mockNuxtImport` from `@nuxt/test-utils/runtime` rather than reaching for real requests.
+
+### What to test: would a user lose something?
+
+Before writing a test, ask: **if this broke in production, would a user lose content, hit a dead link, submit a form
+twice, or see wrong data?** If the honest answer is "the spacing would be off", don't write it — a layout regression
+is visible, harmless, and caught in review, while a test for it fails on every design change and tells you nothing
+you didn't already see.
+
+**Worth testing** (silent, high blast radius): content that disappears · dead or wrong links · forms or controls that
+double-submit, emit twice or drop a value · wrong dates, prices or figures · document outline (heading levels) and
+accessible names, including the label ↔ control link.
+
+**Not worth testing**: spacing, alignment, column order, colour, breakpoint visibility, which design-system variant
+class got applied, pixel-exact image dimensions, a library's own directives or a third-party component's internals, or
+the same `v-if` gate re-enumerated across near-identical variants.
+
+### How to assert: prefer targets that survive a refactor
+
+| Stable — assert on these                 | Fragile — avoid                                   |
+| ---------------------------------------- | ------------------------------------------------- |
+| Function return values                   | Bootstrap/utility class names                     |
+| `href` / `src` / `action` values         | Positional lookups (`findAll('div')[1]`)          |
+| Emitted events and their payloads        | Exact counts of generic tags (`div`, `span`, `p`) |
+| Arguments passed to mocked calls         | Computed styles                                   |
+| Visible text content                     | Another component's internals                     |
+| Presence/absence of _content_            | The wrapper element the content happens to sit in |
+| ARIA roles and accessible names          | Vue internals (`__vnode`, `_instance`)            |
+
+Three corollaries:
+
+- `expect(wrapper.html()).toContain('...')` searches the whole document. It proves a string exists _somewhere_, not
+  that it landed on the right element — scope it to the element, or drop it. (`aria-expanded="false"` contains the
+  substring `expanded`.)
+- Don't assert a prop-forward that only restates the template (`expect(child.props('x')).toBe('x')`) — test the
+  behavior once, on the component that owns it.
+- If a class **is** the component's entire output, asserting on it is fair: that's the return value, not a proxy for
+  styling.
+
+Coverage count is not a goal. Signal density is — a suite that fails on every design change gets ignored, and an
+ignored suite catches nothing.
 
 ## Key Dependencies
 
