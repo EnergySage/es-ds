@@ -1,6 +1,6 @@
 <script setup lang="ts">
 interface IOptions {
-    id: string;
+    id?: string;
     text: string;
 
     value: any;
@@ -8,7 +8,8 @@ interface IOptions {
 }
 
 interface IProps {
-    id: string;
+    // For jump links to the group; its legend gets `${id}-legend`, a focusable target for those links.
+    id?: string;
     label: string;
     name?: string;
     options?: IOptions[];
@@ -17,6 +18,7 @@ interface IProps {
     modelValue?: any;
 }
 const props = withDefaults(defineProps<IProps>(), {
+    id: undefined,
     inline: false,
     name: '',
     options: undefined,
@@ -24,6 +26,9 @@ const props = withDefaults(defineProps<IProps>(), {
 });
 
 defineEmits(['update:model-value']);
+
+const generatedLegendId = useId();
+const legendId = computed(() => (props.id ? `${props.id}-legend` : generatedLegendId));
 </script>
 
 <template>
@@ -31,7 +36,7 @@ defineEmits(['update:model-value']);
         :id="id"
         class="form-group">
         <legend
-            :id="`${props.id}-legend`"
+            :id="legendId"
             class="font-size-100"
             tabindex="-1">
             {{ props.label }}
