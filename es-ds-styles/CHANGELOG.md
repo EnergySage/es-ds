@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.4](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v8.0.3...es-ds-styles-v8.0.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* removed duplicate event emits from RadioButton, simpler accessibility readout for RadioButton and Checkbox ([#1815](https://github.com/EnergySage/es-ds/issues/1815)) ([2d70b6e](https://github.com/EnergySage/es-ds/commit/2d70b6ec97b9b6dfc1af3826a8840171822ca5e6))
+
 ## [8.0.3](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v8.0.2...es-ds-styles-v8.0.3) (2026-12-09)
 
 
