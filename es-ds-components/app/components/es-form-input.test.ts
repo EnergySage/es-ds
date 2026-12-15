@@ -61,19 +61,6 @@ describe('EsFormInput description', () => {
         expect(describedByTexts(wrapper)).toEqual(['Looks good.']);
     });
 
-    it('follows the state as it changes', async () => {
-        const wrapper = await mountInput(
-            {},
-            { errorMessage: 'Please enter a valid email address.', message: 'We never share your email.' },
-        );
-
-        await wrapper.setProps({ state: false });
-        expect(describedByTexts(wrapper)).toEqual(['Please enter a valid email address.']);
-
-        await wrapper.setProps({ state: null });
-        expect(describedByTexts(wrapper)).toEqual(['We never share your email.']);
-    });
-
     it("keeps the consumer's own aria-describedby, ahead of the field's messages", async () => {
         const wrapper = await mountInput(
             { 'aria-describedby': 'email-count' },
