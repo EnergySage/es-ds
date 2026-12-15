@@ -306,6 +306,20 @@ const propTableRows = [
             </es-row>
         </div>
 
+        <div class="my-500">
+            <h2>Messages and screen readers</h2>
+            <p>
+                Whichever of the context, help, error and success messages are showing are read out by screen readers
+                along with the field, after its label. Each message is linked to the input with
+                <code>aria-describedby</code>, using an id built from the input's id: <code>[id]-context</code>,
+                <code>[id]-message</code>, <code>[id]-error</code> and <code>[id]-success</code>.
+            </p>
+            <p>
+                There is no need to link these messages to the input yourself. If you pass your own
+                <code>aria-describedby</code> to point at other text, it is kept and read first.
+            </p>
+        </div>
+
         <div class="mb-500">
             <h2>EsFormInput props</h2>
             <ds-prop-table :rows="propTableRows" />
