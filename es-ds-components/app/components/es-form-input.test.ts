@@ -1,14 +1,14 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import PrimeVue from 'primevue/config';
 import { describe, expect, it } from 'vitest';
 import EsFormInput from './es-form-input.vue';
 
 // The nuxt-primevue module doesn't load in the test environment, so PrimeVue's InputText gets its config here.
+// Importing primevue/config instead breaks the docs typecheck: it drops the auto-imported constants from templates.
 function mountInput(props: Record<string, unknown> = {}, slots: Record<string, string> = {}) {
     return mountSuspended(EsFormInput, {
         props: { id: 'email', ...props },
         slots: { label: 'Email address', ...slots },
-        global: { plugins: [[PrimeVue, { unstyled: true }]] },
+        global: { mocks: { $primevue: { config: { unstyled: true } } } },
     });
 }
 
