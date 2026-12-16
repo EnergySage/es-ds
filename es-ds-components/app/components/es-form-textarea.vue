@@ -5,7 +5,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-defineProps({
+const props = defineProps({
     /**
      * Required
      */
@@ -38,11 +38,28 @@ defineProps({
 });
 const model = defineModel<string>();
 
+const attrs = useAttrs();
 const slots = useSlots();
 
 const hasSuccess = () => !!slots.successMessage;
 const hasMessage = () => !!slots.message;
 const hasError = () => !!slots.errorMessage;
+
+const showsMessage = () => hasMessage() && ((!hasSuccess() && props.state) || props.state == null);
+const showsError = () => props.state === false && (hasError() || props.required);
+const showsSuccess = () => !!props.state && hasSuccess();
+
+// The text under the field is read out with it: each piece shown is linked to the textarea, after anything the
+// consumer already linked with its own aria-describedby.
+const describedBy = () =>
+    [
+        attrs['aria-describedby'],
+        showsMessage() && `${props.id}-message`,
+        showsError() && `${props.id}-error`,
+        showsSuccess() && `${props.id}-success`,
+    ]
+        .filter(Boolean)
+        .join(' ') || undefined;
 </script>
 
 <template>
@@ -67,17 +84,20 @@ const hasError = () => !!slots.errorMessage;
                 :id="id"
                 v-model="model"
                 v-bind="$attrs"
+                :aria-describedby="describedBy()"
                 class="es-form-textarea w-100 form-control"
                 :class="{ 'is-invalid': state === false }"
                 :disabled="disabled"
                 :invalid="state === false" />
             <small
-                v-if="hasMessage() && ((!hasSuccess() && state) || state == null)"
+                v-if="showsMessage()"
+                :id="`${id}-message`"
                 class="text-muted">
                 <slot name="message" />
             </small>
             <small
-                v-if="state === false && (hasError() || required)"
+                v-if="showsError()"
+                :id="`${id}-error`"
                 class="text-danger">
                 <slot
                     v-if="hasError()"
@@ -85,7 +105,8 @@ const hasError = () => !!slots.errorMessage;
                 <template v-else-if="required"> This field is required. </template>
             </small>
             <small
-                v-if="state && hasSuccess()"
+                v-if="showsSuccess()"
+                :id="`${id}-success`"
                 class="text-success">
                 <slot name="successMessage" />
             </small>

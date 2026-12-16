@@ -8,7 +8,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-defineProps({
+const props = defineProps({
     /**
      * Required
      */
@@ -57,12 +57,30 @@ defineProps({
     },
 });
 
+const attrs = useAttrs();
 const slots = useSlots();
 
 const hasSuccess = () => !!slots.successMessage;
 const hasMessage = () => !!slots.message;
 const hasError = () => !!slots.errorMessage;
 const hasExtraContext = () => !!slots.extraContext;
+
+const showsMessage = () => hasMessage() && ((!hasSuccess() && props.state) || props.state == null);
+const showsError = () => props.state === false && (hasError() || props.required);
+const showsSuccess = () => !!props.state && hasSuccess();
+
+// The text around the field is read out with it: each piece shown is linked to the input, after anything the
+// consumer already linked with its own aria-describedby.
+const describedBy = () =>
+    [
+        attrs['aria-describedby'],
+        hasExtraContext() && `${props.id}-context`,
+        showsMessage() && `${props.id}-message`,
+        showsError() && `${props.id}-error`,
+        showsSuccess() && `${props.id}-success`,
+    ]
+        .filter(Boolean)
+        .join(' ') || undefined;
 </script>
 
 <template>
@@ -84,6 +102,7 @@ const hasExtraContext = () => !!slots.extraContext;
         </label>
         <p
             v-if="hasExtraContext()"
+            :id="`${id}-context`"
             class="mb-25 font-size-75">
             <slot name="extraContext" />
         </p>
@@ -99,6 +118,7 @@ const hasExtraContext = () => !!slots.extraContext;
                 :id="id"
                 v-bind="{ ...$attrs, class: undefined }"
                 v-maska:mask="type === 'maskedTel' ? phoneMaskValue : ''"
+                :aria-describedby="describedBy()"
                 class="es-form-input form-control w-100"
                 :class="{
                     'has-prefix-icon': $slots.prefixIcon,
@@ -108,12 +128,14 @@ const hasExtraContext = () => !!slots.extraContext;
                 :invalid="state === false"
                 :type="type" />
             <small
-                v-if="hasMessage() && ((!hasSuccess() && state) || state == null)"
+                v-if="showsMessage()"
+                :id="`${id}-message`"
                 class="text-muted">
                 <slot name="message" />
             </small>
             <small
-                v-if="state === false && (hasError() || required)"
+                v-if="showsError()"
+                :id="`${id}-error`"
                 class="text-danger">
                 <slot
                     v-if="hasError()"
@@ -121,7 +143,8 @@ const hasExtraContext = () => !!slots.extraContext;
                 <template v-else-if="required"> This field is required. </template>
             </small>
             <small
-                v-if="state && hasSuccess()"
+                v-if="showsSuccess()"
+                :id="`${id}-success`"
                 class="text-success">
                 <slot name="successMessage" />
             </small>
