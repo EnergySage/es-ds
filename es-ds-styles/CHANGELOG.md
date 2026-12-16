@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.0](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v8.0.4...es-ds-styles-v9.0.0) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* **es-ds-styles:** Synchronize es-ds versions
+
 ## [8.0.4](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v8.0.3...es-ds-styles-v8.0.4) (2026-12-11)
 
 

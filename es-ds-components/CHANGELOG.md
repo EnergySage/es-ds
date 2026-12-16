@@ -1,5 +1,25 @@
 # Changelog
 
+## [9.0.0](https://github.com/EnergySage/es-ds/compare/es-ds-components-v8.0.4...es-ds-components-v9.0.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* link form field messages to their input for screen readers ([#1817](https://github.com/EnergySage/es-ds/issues/1817))
+
+### Bug Fixes
+
+* link form field messages to their input for screen readers ([#1817](https://github.com/EnergySage/es-ds/issues/1817)) ([434ce67](https://github.com/EnergySage/es-ds/commit/434ce674aada049360e27a6ce2377746bbc024ce))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @energysage/es-ds-styles bumped from ^8.0.4 to ^9.0.0
+  * peerDependencies
+    * @energysage/es-ds-styles bumped from 8.0.4 to 9.0.0
+
 ## [8.0.4](https://github.com/EnergySage/es-ds/compare/es-ds-components-v8.0.3...es-ds-components-v8.0.4) (2026-12-11)
 
 
