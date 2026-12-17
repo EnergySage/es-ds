@@ -173,15 +173,9 @@ const propTableRows = [
             <h2>Messages and screen readers</h2>
             <p>
                 Whichever of the help, error and success messages are showing are read out by screen readers along with
-                the field, after its label, in that order. The help message stays visible alongside an error or success
-                message, so the hint is still there when it's most needed. Each message is linked to the textarea with
-                <code>aria-describedby</code>, using an id built from the textarea's id: <code>[id]-message</code>,
-                <code>[id]-error</code> and <code>[id]-success</code>.
-            </p>
-            <p>
-                A required field is announced as required by screen readers through <code>aria-required</code> on the
-                textarea, so the red asterisk is hidden from them. The browser's own required check is left off, so
-                your form's validation decides when to show the error.
+                the field, after its label. Each message is linked to the textarea with <code>aria-describedby</code>,
+                using an id built from the textarea's id: <code>[id]-message</code>, <code>[id]-error</code> and
+                <code>[id]-success</code>.
             </p>
             <p>
                 There is no need to link these messages to the textarea yourself. If you pass your own

@@ -360,8 +360,7 @@ const autocompleteSlots = [
         'message',
         'n/a',
         `
-        Muted helper message shown below the input, which stays visible alongside an error. Screen readers read it
-        after the usage hint and before the error.
+        Muted helper message shown below the input, which stays visible alongside an error.
         `,
     ],
 ];

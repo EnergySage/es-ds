@@ -75,7 +75,7 @@ const dropdownProps = [
         'String',
         'Select an option',
         `
-        Text to display above dropdown. Always pass one: when not specified, the label is hidden and screen readers announce only "Select an option".
+        Text to display above dropdown. Always pass one: without it, the label is hidden and defaults to "Select an option".
         `,
     ],
     [
@@ -107,8 +107,7 @@ const dropdownProps = [
         'Boolean',
         'false',
         `
-        When true, a red asterisk is displayed next to the label, screen readers announce the field as required,
-        and a default error message is available.
+        When true, a red asterisk is displayed next to the label and a default error message is available.
         `,
     ],
     [
@@ -164,11 +163,7 @@ const dropdownProps = [
 
         <div class="mb-500">
             <h2>Without a label</h2>
-            <p>
-                Always pass a <code>label</code>. Without one, no label is shown and screen readers announce the field
-                only as "Select an option", which doesn't say what is being chosen. In local development, a warning is
-                logged to the console.
-            </p>
+            <p>Always give a dropdown a label, so everyone can tell what they're choosing.</p>
             <div class="row">
                 <div class="col-md-6">
                     <es-dropdown-select
@@ -270,17 +265,6 @@ const dropdownProps = [
                     </es-dropdown-select>
                 </div>
             </div>
-        </div>
-
-        <div class="mb-500">
-            <h2>Messages and screen readers</h2>
-            <p>
-                The <code>message</code> slot shows a hint below the field, which stays visible alongside an error.
-                Screen readers read the hint, then the error, along with the field, after its label: both are linked to
-                it with <code>aria-describedby</code>. The field is announced as invalid when <code>state</code> is
-                <code>false</code>, and as required through <code>aria-required</code>, so the red asterisk is hidden
-                from them.
-            </p>
         </div>
 
         <div class="mb-500">
