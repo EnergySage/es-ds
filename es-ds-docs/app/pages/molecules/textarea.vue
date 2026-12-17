@@ -82,6 +82,22 @@ const propTableRows = [
                     required
                     :state="false">
                     <template #label> Notes </template>
+                    <template #errorMessage> This field is required. </template>
+                </es-form-textarea>
+            </es-col>
+        </es-row>
+
+        <es-row class="my-500">
+            <es-col
+                cols="12"
+                lg="6">
+                <h2>Error state with message</h2>
+                <es-form-textarea
+                    id="error-message-example"
+                    v-model="docTextarea"
+                    required
+                    :state="false">
+                    <template #label> Notes </template>
                     <template #message> Installers will see these notes. </template>
                     <template #errorMessage> This field is required. </template>
                 </es-form-textarea>
