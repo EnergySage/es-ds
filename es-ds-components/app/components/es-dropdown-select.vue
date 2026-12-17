@@ -173,21 +173,14 @@ const hide = () => {
             class="d-block text-muted">
             <slot name="message" />
         </small>
-        <!-- the icon marks the text as an error without relying on its colour -->
         <small
             v-if="showsError"
             :id="errorId"
-            class="align-items-start d-flex text-danger">
-            <icon-circle-alert
-                aria-hidden="true"
-                class="flex-shrink-0 mr-25"
-                width="1.25em" />
-            <span>
-                <slot
-                    v-if="hasError()"
-                    name="errorMessage" />
-                <template v-else-if="required"> This field is required. </template>
-            </span>
+            class="d-block text-danger">
+            <slot
+                v-if="hasError()"
+                name="errorMessage" />
+            <template v-else-if="required"> This field is required. </template>
         </small>
     </div>
 </template>

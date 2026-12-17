@@ -159,23 +159,16 @@ const { effectiveSuggestions, noResultsAnnouncement, onSelect, panelMessage, sug
             class="d-block text-muted">
             <slot name="message" />
         </small>
-        <!-- the icon marks the text as an error without relying on its colour -->
         <small
             v-if="showError"
             :id="errorId"
             aria-live="polite"
-            class="align-items-start d-flex text-danger"
+            class="d-block text-danger"
             role="status">
-            <icon-circle-alert
-                aria-hidden="true"
-                class="flex-shrink-0 mr-25"
-                width="1.25em" />
-            <span>
-                <slot
-                    v-if="$slots.errorMessage"
-                    name="errorMessage" />
-                <template v-else> This field is required. </template>
-            </span>
+            <slot
+                v-if="$slots.errorMessage"
+                name="errorMessage" />
+            <template v-else> This field is required. </template>
         </small>
         <!-- aria-hidden keeps these hints out of a screen reader's reading order —
              they exist only to be resolved through aria-describedby on focus.
