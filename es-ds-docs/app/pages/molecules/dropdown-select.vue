@@ -74,7 +74,7 @@ const dropdownProps = [
         'String',
         'Select an option',
         `
-        Text to display above dropdown. When not specified, the label will be hidden and default to "Select an option" for accessibility purposes.
+        Text to display above dropdown. Always pass one: when not specified, the label is hidden and screen readers announce only "Select an option".
         `,
     ],
     [
@@ -106,7 +106,8 @@ const dropdownProps = [
         'Boolean',
         'false',
         `
-        When true, a red asterisk is displayed next to the label.
+        When true, a red asterisk is displayed next to the label, screen readers announce the field as required,
+        and a default error message is available.
         `,
     ],
     [
@@ -161,7 +162,12 @@ const dropdownProps = [
         </div>
 
         <div class="mb-500">
-            <h2>Hidden label</h2>
+            <h2>Without a label</h2>
+            <p>
+                Always pass a <code>label</code>. Without one, no label is shown and screen readers announce the field
+                only as "Select an option", which doesn't say what is being chosen. In local development, a warning is
+                logged to the console.
+            </p>
             <div class="row">
                 <div class="col-md-6">
                     <es-dropdown-select
@@ -196,6 +202,7 @@ const dropdownProps = [
                 <div class="col-md-6">
                     <es-dropdown-select
                         v-model="selectedSize"
+                        label="Select a size"
                         no-options-text="No sizes available"
                         :options="[]" />
                 </div>
@@ -240,10 +247,22 @@ const dropdownProps = [
                         required
                         :options="tropicalFruits"
                         :state="!!selectedTropicalFruit">
+                        <template #message> We'll pack this in your welcome box. </template>
                         <template #errorMessage> Please select an option from the dropdown. </template>
                     </es-dropdown-select>
                 </div>
             </div>
+        </div>
+
+        <div class="mb-500">
+            <h2>Messages and screen readers</h2>
+            <p>
+                The <code>message</code> slot shows a hint below the field, which stays visible alongside an error.
+                Screen readers read the hint, then the error, along with the field, after its label: both are linked to
+                it with <code>aria-describedby</code>. The field is announced as invalid when <code>state</code> is
+                <code>false</code>, and as required through <code>aria-required</code>, so the red asterisk is hidden
+                from them.
+            </p>
         </div>
 
         <div class="mb-500">

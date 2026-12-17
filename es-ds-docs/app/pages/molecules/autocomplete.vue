@@ -359,7 +359,8 @@ const autocompleteSlots = [
         'message',
         'n/a',
         `
-        Muted helper message shown below the input when there is no error.
+        Muted helper message shown below the input, which stays visible alongside an error. Screen readers read it
+        after the usage hint and before the error.
         `,
     ],
 ];
@@ -592,6 +593,7 @@ onMounted(async () => {
                         :state="errorQuery ? null : false"
                         :suggestions="errorSuggestions"
                         @complete="onErrorComplete">
+                        <template #message> We will send you one of these every month. </template>
                         <template #errorMessage> Please enter a search term. </template>
                     </es-autocomplete>
                     <es-autocomplete
