@@ -4,15 +4,19 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    // on by default: the app's own validation shows and links errors, while the browser's would block the submit
+    // with an unlinked tooltip before that validation runs
+    novalidate: {
+        type: Boolean,
+        default: true,
+    },
 });
 </script>
 
 <template>
-    <!-- novalidate: the app's own validation shows and links errors; the browser's would block the submit with an
-         unlinked tooltip before that validation runs. A consumer can still pass :novalidate="false". -->
     <form
         :class="{ 'form-inline': props.inline }"
-        novalidate
+        :novalidate="props.novalidate"
         v-bind="$attrs">
         <slot />
     </form>
