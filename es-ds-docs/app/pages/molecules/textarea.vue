@@ -91,6 +91,23 @@ const propTableRows = [
             <es-col
                 cols="12"
                 lg="6">
+                <h2>Error state with message</h2>
+                <es-form-textarea
+                    id="error-message-example"
+                    v-model="docTextarea"
+                    required
+                    :state="false">
+                    <template #label> Notes </template>
+                    <template #message> Installers will see these notes. </template>
+                    <template #errorMessage> This field is required. </template>
+                </es-form-textarea>
+            </es-col>
+        </es-row>
+
+        <es-row class="my-500">
+            <es-col
+                cols="12"
+                lg="6">
                 <h2>Success state</h2>
                 <es-form-textarea
                     id="success-example"
@@ -151,20 +168,6 @@ const propTableRows = [
                 </es-form-textarea>
             </es-col>
         </es-row>
-
-        <div class="my-500">
-            <h2>Messages and screen readers</h2>
-            <p>
-                Whichever of the help, error and success messages are showing are read out by screen readers along with
-                the field, after its label. Each message is linked to the textarea with <code>aria-describedby</code>,
-                using an id built from the textarea's id: <code>[id]-message</code>, <code>[id]-error</code> and
-                <code>[id]-success</code>.
-            </p>
-            <p>
-                There is no need to link these messages to the textarea yourself. If you pass your own
-                <code>aria-describedby</code> to point at other text, it is kept and read first.
-            </p>
-        </div>
 
         <div class="mb-500">
             <h2>EsFormTextarea props</h2>

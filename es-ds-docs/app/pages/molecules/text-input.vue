@@ -122,6 +122,25 @@ const propTableRows = [
         </div>
 
         <div class="my-500">
+            <h2>Error state with message</h2>
+            <es-row>
+                <es-col
+                    cols="12"
+                    md="6"
+                    xxl="4">
+                    <es-form-input
+                        id="errorMessageExample"
+                        v-model="form.emailWrong"
+                        :state="false">
+                        <template #label> Email address </template>
+                        <template #message> We'll send your quotes here. </template>
+                        <template #errorMessage> Please enter a valid email address. </template>
+                    </es-form-input>
+                </es-col>
+            </es-row>
+        </div>
+
+        <div class="my-500">
             <h2>Success state</h2>
             <es-row>
                 <es-col
@@ -304,20 +323,6 @@ const propTableRows = [
                     </es-form-input>
                 </es-col>
             </es-row>
-        </div>
-
-        <div class="my-500">
-            <h2>Messages and screen readers</h2>
-            <p>
-                Whichever of the context, help, error and success messages are showing are read out by screen readers
-                along with the field, after its label. Each message is linked to the input with
-                <code>aria-describedby</code>, using an id built from the input's id: <code>[id]-context</code>,
-                <code>[id]-message</code>, <code>[id]-error</code> and <code>[id]-success</code>.
-            </p>
-            <p>
-                There is no need to link these messages to the input yourself. If you pass your own
-                <code>aria-describedby</code> to point at other text, it is kept and read first.
-            </p>
         </div>
 
         <div class="mb-500">

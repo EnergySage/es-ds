@@ -65,7 +65,8 @@ const hasMessage = () => !!slots.message;
 const hasError = () => !!slots.errorMessage;
 const hasExtraContext = () => !!slots.extraContext;
 
-const showsMessage = () => hasMessage() && ((!hasSuccess() && props.state) || props.state == null);
+// The message is the field's hint, so it stays visible alongside an error or success message.
+const showsMessage = () => hasMessage();
 const showsError = () => props.state === false && (hasError() || props.required);
 const showsSuccess = () => !!props.state && hasSuccess();
 
@@ -86,16 +87,17 @@ const describedBy = () =>
 <template>
     <div
         class="input-wrapper justify-content-end"
-        :class="$attrs.class"
-        :required="required">
+        :class="$attrs.class">
         <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
         <label
             :for="id"
             class="label justify-content-start"
             :class="{ 'sr-only': labelSrOnly }">
             <slot name="label" />
+            <!-- decoration: the input carries aria-required, so the asterisk would only be read out as "star" -->
             <span
                 v-if="required"
+                aria-hidden="true"
                 class="text-danger">
                 *
             </span>
@@ -119,6 +121,7 @@ const describedBy = () =>
                 v-bind="{ ...$attrs, class: undefined }"
                 v-maska:mask="type === 'maskedTel' ? phoneMaskValue : ''"
                 :aria-describedby="describedBy()"
+                :aria-required="required || undefined"
                 class="es-form-input form-control w-100"
                 :class="{
                     'has-prefix-icon': $slots.prefixIcon,
@@ -130,13 +133,13 @@ const describedBy = () =>
             <small
                 v-if="showsMessage()"
                 :id="`${id}-message`"
-                class="text-muted">
+                class="d-block text-muted">
                 <slot name="message" />
             </small>
             <small
                 v-if="showsError()"
                 :id="`${id}-error`"
-                class="text-danger">
+                class="d-block text-danger">
                 <slot
                     v-if="hasError()"
                     name="errorMessage" />
@@ -145,7 +148,7 @@ const describedBy = () =>
             <small
                 v-if="showsSuccess()"
                 :id="`${id}-success`"
-                class="text-success">
+                class="d-block text-success">
                 <slot name="successMessage" />
             </small>
         </div>

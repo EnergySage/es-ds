@@ -25,6 +25,11 @@ const props = withDefaults(defineProps<Props>(), {
 const slots = useSlots();
 const hasError = () => !!slots.errorMessage;
 
+// provide misconfiguration warnings in the console on local dev
+if (import.meta.dev && !props.label) {
+    console.warn('EsDropdownSelect: `label` is required; without it, screen readers announce "Select an option".');
+}
+
 const emit = defineEmits(['update:modelValue']);
 
 const isOpen = ref(false);
@@ -40,6 +45,19 @@ const isSelected = (option: any) => {
 
 const id = useId();
 const labelId = useId();
+const messageId = useId();
+const errorId = useId();
+
+const showsError = computed(() => props.state === false && (hasError() || props.required));
+
+// PrimeVue sets aria-invalid only on its editable input, so the combobox gets its state, and the text under the
+// field (hint, then error), from here.
+const comboboxAttrs = computed(() => ({
+    'aria-describedby':
+        [slots.message && messageId, showsError.value && errorId].filter(Boolean).join(' ') || undefined,
+    'aria-invalid': props.state === false || undefined,
+    'aria-required': props.required || undefined,
+}));
 
 const blur = () => {
     if (!isOpen.value && (isInputClicked.value || isLabelClicked.value)) {
@@ -69,8 +87,10 @@ const hide = () => {
             :class="{ 'sr-only': !label }"
             @click="isLabelClicked = true">
             {{ label || 'Select an option' }}
+            <!-- decoration: the combobox carries aria-required, so the asterisk would only be read out as "star" -->
             <span
                 v-if="required && label !== ''"
+                aria-hidden="true"
                 class="text-danger">
                 *
             </span>
@@ -90,6 +110,7 @@ const hide = () => {
             :aria-labelledby="labelId"
             :disabled="isDisabled"
             :focus-on-hover="false"
+            :input-props="comboboxAttrs"
             :model-value="modelValue"
             :option-label="options.length > 0 && typeof options[0] === 'object' ? 'label' : undefined"
             :option-value="options.length > 0 && typeof options[0] === 'object' ? 'value' : undefined"
@@ -147,8 +168,15 @@ const hide = () => {
             </template>
         </dropdown>
         <small
-            v-if="state === false && (hasError() || required)"
-            class="text-danger">
+            v-if="$slots.message"
+            :id="messageId"
+            class="d-block text-muted">
+            <slot name="message" />
+        </small>
+        <small
+            v-if="showsError"
+            :id="errorId"
+            class="d-block text-danger">
             <slot
                 v-if="hasError()"
                 name="errorMessage" />
