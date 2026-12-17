@@ -74,15 +74,34 @@ make build                    # Build all packages
 
 ## Docs Pages
 
-Docs pages are read by business, product and design as well as engineers, so keep each one concise, high signal and
-nontechnical.
+Docs pages are read by business, product and design as well as engineers. Model new pages on the autocomplete and data
+table pages: a small set of realistic examples, each adding only a few new ideas, explained in plain language.
 
-- Let examples speak for themselves. Show each variation under its own heading ("Error state", "Error state with
-  message") rather than adding to an existing example.
-- Prose under an example is a sentence or two of plain language about what it shows or when to use it, not how it works.
-- Technical detail (prop names, types, ARIA attributes, events) belongs in the props, events and slots tables. Put it in
-  prose only when it's important to call out and unavoidable.
-- Don't describe accessibility behaviour the component handles on its own. Let it speak for itself.
+**Choosing examples**
+
+- Start with a basic example that uses the defaults and needs little or no explanation.
+- Build each later example around a real situation, not a single prop, and name its heading after that situation
+  ("Requiring a selection from the list", "Tables with many rows"). Group features used together into one example, and
+  introduce no more than two or three new ones at a time.
+- Before adding an example for a new feature, check whether it fits an existing one.
+- Use realistic EnergySage content (solar costs, states, addresses), never placeholders like "Item 1" or "foo".
+- Order examples from most to least common use. End with simple states (error, disabled, empty) as a bare gallery, each
+  under its own heading with a sentence at most.
+
+**Explaining them**
+
+- Keep the prose under an example to a sentence or two whenever that's enough. Go longer only when an example has more
+  to explain, with one short paragraph per feature covering what it does for the person using it and when to use or
+  avoid it. Then cut until nothing else can go.
+- Write from the user's side, name features in plain words ("freezing the first column") rather than by prop name, and
+  give the reason ("so readers can keep reading the article").
+- Recommend rather than list ("it's recommended to…", "this is most appropriate when…", "avoid…"), and be honest about
+  trade-offs and limits.
+- When a behaviour isn't obvious, tell readers how to see it ("Try searching for 'solar'").
+- Mention accessibility inline, only where it changes what to choose or do ("Give the table an aria-label so screen
+  reader users know which table they've focused"). Don't describe what the component handles on its own.
+- Prop names, types, events and ARIA attributes belong in the props, events and slots tables. Name one in prose only
+  when the reader has to use it.
 
 ## Testing
 
