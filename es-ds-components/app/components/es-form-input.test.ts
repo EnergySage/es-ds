@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import EsFormInput from './es-form-input.vue';
 
 // The nuxt-primevue module doesn't load in the test environment, so PrimeVue's InputText gets its config here.
@@ -68,5 +68,48 @@ describe('EsFormInput description', () => {
         );
 
         expect(wrapper.find('input').attributes('aria-describedby')).toBe('email-count email-message');
+    });
+});
+
+// Validation libraries drive the field through `state`, the message slots, v-model and blur/change: the props API.
+describe('EsFormInput validation state', () => {
+    it('marks the input invalid only when state is false', async () => {
+        const invalid = await mountInput({ state: false });
+        const neutral = await mountInput({ state: null });
+        const valid = await mountInput({ state: true });
+
+        expect(invalid.find('input').attributes('aria-invalid')).toBe('true');
+        expect(neutral.find('input').attributes('aria-invalid')).toBeUndefined();
+        expect(valid.find('input').attributes('aria-invalid')).toBeUndefined();
+    });
+
+    it('shows the error message only when state is false', async () => {
+        const slots = { errorMessage: 'Please enter a valid email address.' };
+        const invalid = await mountInput({ state: false }, slots);
+        const neutral = await mountInput({ state: null }, slots);
+
+        expect(invalid.text()).toContain('Please enter a valid email address.');
+        expect(neutral.text()).not.toContain('Please enter a valid email address.');
+    });
+
+    it('sends each typed value through v-model', async () => {
+        const onUpdate = vi.fn();
+        const wrapper = await mountInput({ modelValue: '', 'onUpdate:modelValue': onUpdate });
+
+        await wrapper.find('input').setValue('name@example.com');
+
+        expect(onUpdate).toHaveBeenLastCalledWith('name@example.com');
+    });
+
+    it('passes blur and change through, for touch-on-blur validation', async () => {
+        const onBlur = vi.fn();
+        const onChange = vi.fn();
+        const wrapper = await mountInput({ onBlur, onChange });
+
+        await wrapper.find('input').trigger('change');
+        await wrapper.find('input').trigger('blur');
+
+        expect(onChange).toHaveBeenCalledOnce();
+        expect(onBlur).toHaveBeenCalledOnce();
     });
 });
