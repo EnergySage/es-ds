@@ -72,6 +72,18 @@ make build                    # Build all packages
 - ESLint + Prettier for code formatting
 - Uses Plus Jakarta Sans font family
 
+## Docs Pages
+
+Docs pages are read by business, product and design as well as engineers, so keep each one concise, high signal and
+nontechnical.
+
+- Let examples speak for themselves. Show each variation under its own heading ("Error state", "Error state with
+  message") rather than adding to an existing example.
+- Prose under an example is a sentence or two of plain language about what it shows or when to use it, not how it works.
+- Technical detail (prop names, types, ARIA attributes, events) belongs in the props, events and slots tables. Put it in
+  prose only when it's important to call out and unavoidable.
+- Don't describe accessibility behaviour the component handles on its own. Let it speak for itself.
+
 ## Testing
 
 Unit tests use Vitest, in es-ds-components: `cd es-ds-components && npm test`, or `make test` from the root. A Vitest test
