@@ -113,7 +113,24 @@ const propTableRows = [
                     <es-form-input
                         id="errorExample"
                         v-model="form.emailWrong"
-                        required
+                        :state="false">
+                        <template #label> Email address </template>
+                        <template #errorMessage> Please enter a valid email address. </template>
+                    </es-form-input>
+                </es-col>
+            </es-row>
+        </div>
+
+        <div class="my-500">
+            <h2>Error state with message</h2>
+            <es-row>
+                <es-col
+                    cols="12"
+                    md="6"
+                    xxl="4">
+                    <es-form-input
+                        id="errorMessageExample"
+                        v-model="form.emailWrong"
                         :state="false">
                         <template #label> Email address </template>
                         <template #message> We'll send your quotes here. </template>

@@ -111,6 +111,7 @@ const handleLongTextComplete = (query: string) => {
 
 // error state example
 const errorQuery = ref('');
+const errorMessageQuery = ref('');
 const errorQueryWithValue = ref('banana');
 const errorSuggestions = ref<EsAutocompleteSuggestion[]>([]);
 const onErrorComplete = (query: string) => {
@@ -593,7 +594,6 @@ onMounted(async () => {
                         :state="errorQuery ? null : false"
                         :suggestions="errorSuggestions"
                         @complete="onErrorComplete">
-                        <template #message> We will send you one of these every month. </template>
                         <template #errorMessage> Please enter a search term. </template>
                     </es-autocomplete>
                     <es-autocomplete
@@ -606,6 +606,26 @@ onMounted(async () => {
                         :suggestions="errorSuggestions"
                         @complete="onErrorComplete">
                         <template #errorMessage> {{ errorWithValueErrorMessage }} </template>
+                    </es-autocomplete>
+                </es-col>
+            </es-row>
+        </div>
+
+        <div class="mb-500">
+            <h2>Error state with message</h2>
+            <es-row>
+                <es-col md="6">
+                    <es-autocomplete
+                        id="autocomplete-error-message"
+                        v-model="errorMessageQuery"
+                        label="Favorite fruit"
+                        placeholder="Search for a fruit"
+                        required
+                        :state="errorMessageQuery ? null : false"
+                        :suggestions="errorSuggestions"
+                        @complete="onErrorComplete">
+                        <template #message> We will send you one of these every month. </template>
+                        <template #errorMessage> Please enter a search term. </template>
                     </es-autocomplete>
                 </es-col>
             </es-row>

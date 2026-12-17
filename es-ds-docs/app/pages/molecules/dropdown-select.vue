@@ -15,6 +15,7 @@ onMounted(async () => {
 
 const selectedFruit = ref<string | undefined>(undefined);
 const selectedTropicalFruit = ref<string | undefined>(undefined);
+const selectedWelcomeBoxFruit = ref<string | undefined>(undefined);
 const selectedColor = ref<string | undefined>(undefined);
 const selectedSize = ref<string | undefined>(undefined);
 const selectedContinent = ref<string | undefined>(undefined);
@@ -247,6 +248,23 @@ const dropdownProps = [
                         required
                         :options="tropicalFruits"
                         :state="!!selectedTropicalFruit">
+                        <template #errorMessage> Please select an option from the dropdown. </template>
+                    </es-dropdown-select>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-500">
+            <h2>Error state with message</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <es-dropdown-select
+                        v-model="selectedWelcomeBoxFruit"
+                        label="Select a tropical fruit"
+                        placeholder="Choose a fruit"
+                        required
+                        :options="tropicalFruits"
+                        :state="!!selectedWelcomeBoxFruit">
                         <template #message> We'll pack this in your welcome box. </template>
                         <template #errorMessage> Please select an option from the dropdown. </template>
                     </es-dropdown-select>
