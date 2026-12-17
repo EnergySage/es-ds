@@ -129,7 +129,7 @@ onMounted(async () => {
             <es-col
                 cols="12"
                 lg="8">
-                <form @submit.stop.prevent="onSubmit">
+                <es-form @submit.stop.prevent="onSubmit">
                     <es-form-input
                         id="email"
                         v-model="state.form.email"
@@ -225,7 +225,7 @@ onMounted(async () => {
                             </span>
                         </es-button>
                     </div>
-                </form>
+                </es-form>
             </es-col>
         </es-row>
         <es-row>

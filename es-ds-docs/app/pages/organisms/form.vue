@@ -1,7 +1,15 @@
 <script setup lang="ts">
 const inline = ref(false);
 
-const propTableRows = [['inline', 'Boolean', 'false', 'Display labels and form controls on a single horizontal row']];
+const propTableRows = [
+    ['inline', 'Boolean', 'false', 'Display labels and form controls on a single horizontal row'],
+    [
+        'novalidate',
+        'Boolean',
+        'true',
+        "Turns off the browser's built-in validation, so your form's own validation runs on submit and shows errors next to each field. Set to false to use the browser's validation.",
+    ],
+];
 
 const state = reactive({
     form: {
