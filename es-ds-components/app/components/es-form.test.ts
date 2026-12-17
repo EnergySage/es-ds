@@ -10,9 +10,16 @@ describe('EsForm native validation', () => {
     });
 
     it('lets a consumer turn the browser validation back on', async () => {
-        const wrapper = await mountSuspended(EsForm, { attrs: { novalidate: false } });
+        const wrapper = await mountSuspended(EsForm, { props: { novalidate: false } });
 
         expect((wrapper.find('form').element as HTMLFormElement).noValidate).toBe(false);
+    });
+
+    // a bare `novalidate` in a template reaches the prop as ''
+    it('keeps the browser validation off for a form that sets a bare novalidate', async () => {
+        const wrapper = await mountSuspended(EsForm, { props: { novalidate: '' as unknown as boolean } });
+
+        expect((wrapper.find('form').element as HTMLFormElement).noValidate).toBe(true);
     });
 
     it("passes submit through to the consumer's handler once", async () => {
