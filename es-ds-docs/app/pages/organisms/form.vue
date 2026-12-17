@@ -131,6 +131,16 @@ const onSubmit = async () => {
                 native form element attributes
             </nuxt-link>
         </p>
+        <div class="my-500">
+            <h2>Browser validation</h2>
+            <p>
+                <code>es-form</code> sets <code>novalidate</code>, turning off the browser's built-in validation. Your
+                form's own validation then runs on every submit and shows errors next to each field, linked to it for
+                screen readers. Without <code>novalidate</code>, the browser would stop the submit at the first field
+                it considers invalid and show its own tooltip instead. To keep the browser's validation, pass
+                <code>:novalidate="false"</code>.
+            </p>
+        </div>
         <ds-doc-source
             :comp-code="compCode"
             comp-source="es-ds-components/components/es-form.vue"
