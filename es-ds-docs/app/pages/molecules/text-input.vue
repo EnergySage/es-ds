@@ -271,7 +271,7 @@ const propTableRows = [
         </div>
 
         <div class="my-500">
-            <h2>Hidden label</h2>
+            <h2>Icon and hidden label</h2>
             <p>
                 In rare cases (e.g. a call-to-action banner on a marketing page), it is desirable to visually hide the
                 input label and use the placeholder text to label the input. Below is an example of how to accomplish
@@ -293,34 +293,12 @@ const propTableRows = [
                         maxlength="5"
                         pattern="\d*"
                         placeholder="ZIP code">
-                        <template #label> ZIP code </template>
-                    </es-form-input>
-                    <es-button class="ml-lg-50 w-100 w-lg-auto"> Submit </es-button>
-                </es-col>
-            </es-row>
-        </div>
-
-        <div class="my-500">
-            <h2>Prefix icon</h2>
-            <es-row>
-                <es-col
-                    cols="12"
-                    md="6"
-                    xxl="4">
-                    <es-form-input
-                        id="prefixIconExample"
-                        v-model="form.zipCode"
-                        autocomplete="postal-code"
-                        inputmode="numeric"
-                        label-sr-only
-                        maxlength="5"
-                        pattern="\d*"
-                        placeholder="ZIP code">
                         <template #prefixIcon>
                             <icon-location />
                         </template>
                         <template #label> ZIP code </template>
                     </es-form-input>
+                    <es-button class="ml-lg-50 w-100 w-lg-auto"> Submit </es-button>
                 </es-col>
             </es-row>
         </div>
