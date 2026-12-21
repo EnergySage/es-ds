@@ -75,6 +75,23 @@ const propTableRows = [
             <es-col
                 cols="12"
                 lg="6">
+                <h2>Context message</h2>
+                <es-form-textarea
+                    id="context-message-example"
+                    v-model="docTextarea"
+                    required>
+                    <template #label> Notes </template>
+                    <template #message> Please enter your notes. </template>
+                    <template #errorMessage> This field is required. </template>
+                    <template #successMessage> Your notes have been entered successfully. </template>
+                </es-form-textarea>
+            </es-col>
+        </es-row>
+
+        <es-row class="my-500">
+            <es-col
+                cols="12"
+                lg="6">
                 <h2>Error state</h2>
                 <es-form-textarea
                     id="error-example"
@@ -148,23 +165,6 @@ const propTableRows = [
                     v-model="docTextarea"
                     disabled>
                     <template #label> Notes </template>
-                </es-form-textarea>
-            </es-col>
-        </es-row>
-
-        <es-row class="my-500">
-            <es-col
-                cols="12"
-                lg="6">
-                <h2>Context message</h2>
-                <es-form-textarea
-                    id="context-message-example"
-                    v-model="docTextarea"
-                    required>
-                    <template #label> Notes </template>
-                    <template #message> Please enter your notes. </template>
-                    <template #errorMessage> This field is required. </template>
-                    <template #successMessage> Your notes have been entered successfully. </template>
                 </es-form-textarea>
             </es-col>
         </es-row>

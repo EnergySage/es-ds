@@ -581,6 +581,25 @@ onMounted(async () => {
         </div>
 
         <div class="mb-500">
+            <h2>Message</h2>
+            <es-row>
+                <es-col md="6">
+                    <es-autocomplete
+                        v-model="fruitQuery"
+                        label="Favorite fruit"
+                        placeholder="Search for a fruit"
+                        :suggestions="fruitSuggestions"
+                        @complete="handleFruitComplete">
+                        <template #message> We will send you one of these every month. </template>
+                    </es-autocomplete>
+                </es-col>
+            </es-row>
+            <p class="text-break text-muted">
+                {{ `value: ${fruitQuery || '[empty]'}` }}
+            </p>
+        </div>
+
+        <div class="mb-500">
             <h2>Error state</h2>
             <es-row>
                 <es-col md="6">
@@ -628,25 +647,6 @@ onMounted(async () => {
                     </es-autocomplete>
                 </es-col>
             </es-row>
-        </div>
-
-        <div class="mb-500">
-            <h2>Message</h2>
-            <es-row>
-                <es-col md="6">
-                    <es-autocomplete
-                        v-model="fruitQuery"
-                        label="Favorite fruit"
-                        placeholder="Search for a fruit"
-                        :suggestions="fruitSuggestions"
-                        @complete="handleFruitComplete">
-                        <template #message> We will send you one of these every month. </template>
-                    </es-autocomplete>
-                </es-col>
-            </es-row>
-            <p class="text-break text-muted">
-                {{ `value: ${fruitQuery || '[empty]'}` }}
-            </p>
         </div>
 
         <div class="mb-500">

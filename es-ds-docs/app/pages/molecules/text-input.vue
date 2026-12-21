@@ -104,6 +104,42 @@ const propTableRows = [
         </div>
 
         <div class="my-500">
+            <h2>Context message above the field</h2>
+            <es-row>
+                <es-col
+                    cols="12"
+                    md="6"
+                    xxl="4">
+                    <es-form-input
+                        id="contextAboveExample"
+                        v-model="form.password"
+                        type="password">
+                        <template #extraContext> Your password should be hard to guess. </template>
+                        <template #label> Password </template>
+                    </es-form-input>
+                </es-col>
+            </es-row>
+        </div>
+
+        <div class="my-500">
+            <h2>Context message below the field</h2>
+            <es-row>
+                <es-col
+                    cols="12"
+                    md="6"
+                    xxl="4">
+                    <es-form-input
+                        id="contextBelowExample"
+                        v-model="form.password"
+                        type="password">
+                        <template #message> Your password should be hard to guess. </template>
+                        <template #label> Password </template>
+                    </es-form-input>
+                </es-col>
+            </es-row>
+        </div>
+
+        <div class="my-500">
             <h2>Error state</h2>
             <es-row>
                 <es-col
@@ -284,42 +320,6 @@ const propTableRows = [
                             <icon-location />
                         </template>
                         <template #label> ZIP code </template>
-                    </es-form-input>
-                </es-col>
-            </es-row>
-        </div>
-
-        <div class="my-500">
-            <h2>Context message above the field</h2>
-            <es-row>
-                <es-col
-                    cols="12"
-                    md="6"
-                    xxl="4">
-                    <es-form-input
-                        id="contextAboveExample"
-                        v-model="form.password"
-                        type="password">
-                        <template #extraContext> Your password should be hard to guess. </template>
-                        <template #label> Password </template>
-                    </es-form-input>
-                </es-col>
-            </es-row>
-        </div>
-
-        <div class="my-500">
-            <h2>Context message below the field</h2>
-            <es-row>
-                <es-col
-                    cols="12"
-                    md="6"
-                    xxl="4">
-                    <es-form-input
-                        id="contextBelowExample"
-                        v-model="form.password"
-                        type="password">
-                        <template #message> Your password should be hard to guess. </template>
-                        <template #label> Password </template>
                     </es-form-input>
                 </es-col>
             </es-row>
