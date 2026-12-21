@@ -75,6 +75,7 @@ const updateCode = (newValue: any) => {
 
     &:focus {
         border-color: variables.$verification-code-focus-border-color;
+        box-shadow: variables.$input-focus-glow;
     }
 
     @include breakpoints.media-breakpoint-down(md) {
