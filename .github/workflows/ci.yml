@@ -2,9 +2,8 @@ name: ci
 
 on:
     workflow_call:
+    # Every PR, whatever its base, so stacked PRs and PRs into integration branches are checked too.
     pull_request:
-        branches:
-            - main
 
 jobs:
     ci:
