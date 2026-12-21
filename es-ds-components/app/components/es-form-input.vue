@@ -94,7 +94,7 @@ const describedBy = () =>
             class="label justify-content-start"
             :class="{ 'sr-only': labelSrOnly }">
             <slot name="label" />
-            <!-- decoration: the input carries aria-required, so the asterisk would only be read out as "star" -->
+            <!-- decoration: the input has aria-required, so the asterisk would only be read out as "star" -->
             <span
                 v-if="required"
                 aria-hidden="true"

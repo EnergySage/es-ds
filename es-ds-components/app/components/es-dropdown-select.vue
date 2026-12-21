@@ -92,7 +92,7 @@ const hide = () => {
             :class="{ 'sr-only': !label || labelSrOnly }"
             @click="isLabelClicked = true">
             {{ label || 'Select an option' }}
-            <!-- decoration: the combobox carries aria-required, so the asterisk would only be read out as "star" -->
+            <!-- decoration: the combobox has aria-required, so the asterisk would only be read out as "star" -->
             <span
                 v-if="required && label !== ''"
                 aria-hidden="true"

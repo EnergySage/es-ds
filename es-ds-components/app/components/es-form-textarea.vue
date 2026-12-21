@@ -71,7 +71,7 @@ const describedBy = () =>
             class="label justify-content-start">
             <slot name="label" />
 
-            <!-- decoration: the textarea carries aria-required, so the asterisk would only be read out as "star" -->
+            <!-- decoration: the textarea has aria-required, so the asterisk would only be read out as "star" -->
             <span
                 v-if="required"
                 aria-hidden="true"
