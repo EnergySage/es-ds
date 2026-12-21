@@ -15,7 +15,7 @@ const heightPx = computed(() => `${props.height}px`);
         <div class="es-color-band-item primary bg-warm-orange flex-grow-1"></div>
         <div class="es-color-band-item bg-blue-300 flex-grow-1"></div>
         <div class="es-color-band-item bg-blue-100 flex-grow-1"></div>
-        <div class="es-color-band-item bg-success-900 flex-grow-1"></div>
+        <div class="es-color-band-item bg-green-700 flex-grow-1"></div>
         <div class="es-color-band-item bg-warning-900 flex-grow-1"></div>
     </div>
 </template>

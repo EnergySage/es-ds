@@ -61,16 +61,23 @@ $colors: (
   // product colors
   "primary": "dark-blue",
   "secondary": ("body", "gray-900"),
-  "success": "success-900",
+  "success": "green-800",
   "info": "medium-blue",
   "warning": "warning-900",
-  "danger": "error-900",
+  "danger": "red-600",
   "light": "gray-200",
   "dark": ("body", "gray-900"),
+  // status colors, each replaced by the red or green of the same value
+  "success-50": "green-200",
+  "success-500": "green-400",
+  "success-900": "green-800",
+  "error-50": "red-100",
+  "error-500": "red-300",
+  "error-900": "red-600",
   // earlier palette
   "gray-blue": "soft-blue",
   "gray-dark": "gray-800",
-  "green": "success-900",
+  "green": "green-800",
   "highlight": "blue-700",
   "highlight-dark": "blue-600",
   "indigo": "blue-700",
@@ -78,7 +85,7 @@ $colors: (
   "mid": "gray-300",
   "mid-dark": ("muted", "gray-600"),
   "purple": "blue-600",
-  "red": "error-900",
+  "red": "red-600",
 );
 
 // Standalone classes not generated from one of the maps above, mapped to the closest current class.

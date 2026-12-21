@@ -1,0 +1,15 @@
+/* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
+@use "../variables";
+
+:export {
+  green-50: variables.$green-50;
+  green-100: variables.$green-100;
+  green-200: variables.$green-200;
+  green-300: variables.$green-300;
+  green-400: variables.$green-400;
+  green-500: variables.$green-500;
+  green-600: variables.$green-600;
+  green-700: variables.$green-700;
+  green-800: variables.$green-800;
+  green-900: variables.$green-900;
+}

@@ -172,3 +172,13 @@
 @each $color, $value in variables.$blues {
   @include text-colors($color, $value);
 }
+
+// Add red text colors classes
+@each $color, $value in variables.$reds {
+  @include text-colors($color, $value);
+}
+
+// Add green text colors classes
+@each $color, $value in variables.$greens {
+  @include text-colors($color, $value);
+}

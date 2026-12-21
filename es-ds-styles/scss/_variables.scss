@@ -71,6 +71,64 @@ $oranges: map.merge(
   $oranges
 );
 
+// Red
+$red-50:  #faeaec !default;
+$red-100: #f6dadd !default;
+$red-200: #f1c5ca !default;
+$red-300: #e89ca5 !default;
+$red-400: #de737f !default;
+$red-500: #d44a5a !default;
+$red-600: #b52b3b !default;
+$red-700: #942330 !default;
+$red-800: #6b1923 !default;
+$red-900: #3e0f14 !default;
+
+$reds: () !default;
+$reds: map.merge(
+  (
+    "red-50": $red-50,
+    "red-100": $red-100,
+    "red-200": $red-200,
+    "red-300": $red-300,
+    "red-400": $red-400,
+    "red-500": $red-500,
+    "red-600": $red-600,
+    "red-700": $red-700,
+    "red-800": $red-800,
+    "red-900": $red-900,
+  ),
+  $reds
+);
+
+// Green
+$green-50:  #eafaf3 !default;
+$green-100: #daf6e9 !default;
+$green-200: #c5f1dd !default;
+$green-300: #9ce8c4 !default;
+$green-400: #73deac !default;
+$green-500: #4ad493 !default;
+$green-600: #2bb575 !default;
+$green-700: #22905d !default;
+$green-800: #176340 !default;
+$green-900: #0c3120 !default;
+
+$greens: () !default;
+$greens: map.merge(
+  (
+    "green-50": $green-50,
+    "green-100": $green-100,
+    "green-200": $green-200,
+    "green-300": $green-300,
+    "green-400": $green-400,
+    "green-500": $green-500,
+    "green-600": $green-600,
+    "green-700": $green-700,
+    "green-800": $green-800,
+    "green-900": $green-900,
+  ),
+  $greens
+);
+
 // Neutrals
 $gray-50:  #f1f3fb !default;
 $gray-100: #eaecf4 !default;
@@ -100,10 +158,10 @@ $neutrals: map.merge(
   $neutrals
 );
 
-// Success
-$success-50:  #ccedd8 !default;
-$success-500: #80ce97 !default;
-$success-900: #00a759 !default;
+// Success: legacy names for the closest greens; success-900 takes the closest one that passes 4.5:1 as text on white
+$success-50:  $green-200 !default;
+$success-500: $green-400 !default;
+$success-900: $green-800 !default;
 
 $success-colors: () !default;
 $success-colors: map.merge(
@@ -130,10 +188,10 @@ $warning-colors: map.merge(
   $warning-colors
 );
 
-// Error
-$error-50:  #f7d7db !default;
-$error-500: #efa6af !default;
-$error-900: #de3c50 !default;
+// Error: legacy names for the closest reds; error-900 takes the closest one that passes 4.5:1 as text on white
+$error-50:  $red-100 !default;
+$error-500: $red-300 !default;
+$error-900: $red-600 !default;
 
 $error-colors: () !default;
 $error-colors: map.merge(
@@ -1115,6 +1173,12 @@ $input-focus-border-color:              $medium-blue !default;
 $input-focus-color:                     $input-color !default;
 $input-focus-width:                     $input-btn-focus-width !default;
 $input-focus-box-shadow:                $input-btn-focus-box-shadow !default;
+// the design's glow under the field; decoration only, since the outline is what meets contrast
+$input-focus-glow:                      0 5px 10px $blue-100 !default;
+// the keyboard focus indicator: 7.8:1 on white, 5.7:1 against the glow, and kept on invalid fields
+$input-focus-outline-width:             .125rem !default;
+$input-focus-outline-color:             $blue-600 !default;
+$input-focus-outline-offset:            .125rem !default;
 
 $input-placeholder-color:               $gray-600 !default;
 $input-plaintext-color:                 $body-color !default;
@@ -1129,7 +1193,7 @@ $input-height:                          $input-btn-height !default;
 $input-height-sm:                       functions.add($input-line-height-sm * 1em, functions.add($input-padding-y-sm * 2, $input-height-border, false)) !default;
 $input-height-lg:                       functions.add($input-line-height-lg * 1em, functions.add($input-padding-y-lg * 2, $input-height-border, false)) !default;
 
-$input-transition:                      border-color .15s ease-in-out, box-shadow .15s ease-in-out !default;
+$input-transition:                      border-color .15s ease-in-out, box-shadow .15s ease-in-out, outline-color .15s ease-in-out !default;
 
 $form-text-margin-top:                  .25rem !default;
 

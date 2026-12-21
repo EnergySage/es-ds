@@ -24,12 +24,13 @@
     color: variables.$input-focus-color;
     background-color: variables.$input-focus-bg;
     border-color: variables.$input-focus-border-color;
-    outline: 0;
+    outline: variables.$input-focus-outline-width solid variables.$input-focus-outline-color;
+    outline-offset: variables.$input-focus-outline-offset;
     @if variables.$enable-shadows {
       @include box-shadow.box-shadow(variables.$input-box-shadow, variables.$input-focus-box-shadow);
     } @else {
       // Avoid using mixin so we can pass custom focus shadow properly
-      box-shadow: variables.$input-focus-box-shadow;
+      box-shadow: variables.$input-focus-glow;
     }
   }
   @include deprecate.deprecate("The `form-control-focus()` mixin", "v4.4.0", "v5", $ignore-warning);
@@ -109,7 +110,7 @@
         // Don't change border color for invalid state
         @if ($state == "invalid") {
           border-color: $color;
-          box-shadow: 0 0 0 variables.$input-focus-width rgba($color, .25);
+          box-shadow: variables.$input-focus-glow;
         }
       }
     }

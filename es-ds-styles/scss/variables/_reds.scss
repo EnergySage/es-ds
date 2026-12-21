@@ -1,0 +1,15 @@
+/* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
+@use "../variables";
+
+:export {
+  red-50: variables.$red-50;
+  red-100: variables.$red-100;
+  red-200: variables.$red-200;
+  red-300: variables.$red-300;
+  red-400: variables.$red-400;
+  red-500: variables.$red-500;
+  red-600: variables.$red-600;
+  red-700: variables.$red-700;
+  red-800: variables.$red-800;
+  red-900: variables.$red-900;
+}

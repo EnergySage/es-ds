@@ -6,7 +6,9 @@ import sassBlues from '@energysage/es-ds-styles/scss/modules/blues.module.scss';
 import sassCoreColors from '@energysage/es-ds-styles/scss/modules/core-colors.module.scss';
 import sassErrorColors from '@energysage/es-ds-styles/scss/modules/error-colors.module.scss';
 import sassNeutrals from '@energysage/es-ds-styles/scss/modules/neutrals.module.scss';
+import sassGreens from '@energysage/es-ds-styles/scss/modules/greens.module.scss';
 import sassOranges from '@energysage/es-ds-styles/scss/modules/oranges.module.scss';
+import sassReds from '@energysage/es-ds-styles/scss/modules/reds.module.scss';
 import sassSuccessColors from '@energysage/es-ds-styles/scss/modules/success-colors.module.scss';
 import sassWarningColors from '@energysage/es-ds-styles/scss/modules/warning-colors.module.scss';
 
@@ -73,14 +75,16 @@ const coreColorNames = {
     'dark-blue': 'ES dark blue',
     'warm-orange': 'ES warm orange',
 };
-const errorColors = prepareColors(sassErrorColors);
+const errorColors = deprecatedSlice(sassErrorColors);
+const greens = prepareColors(sassGreens);
 const neutrals: [string, string][] = [
     ['black', sassGrays['black'] || ''],
     ...prepareColors(sassNeutrals),
     ['white', sassGrays['white'] || ''],
 ];
 const oranges = prepareColors(sassOranges);
-const successColors = prepareColors(sassSuccessColors);
+const reds = prepareColors(sassReds);
+const successColors = deprecatedSlice(sassSuccessColors);
 const variants = deprecatedSlice(sassVariants);
 const warningColors = prepareColors(sassWarningColors);
 
@@ -187,6 +191,56 @@ onMounted(async () => {
         </div>
 
         <div class="my-500">
+            <h2>Red</h2>
+            <es-row>
+                <es-col
+                    v-for="[alias, value] in reds"
+                    :key="alias"
+                    cols="6"
+                    sm="4"
+                    md="3"
+                    lg="2"
+                    class="mb-100 text-center">
+                    <ds-color-swatch
+                        :is-light="['red-50', 'red-100', 'red-200', 'red-300', 'red-400'].includes(alias)"
+                        :hex="value"
+                        :show-border="['red-50', 'red-100'].includes(alias)"
+                        :token="alias" />
+                </es-col>
+            </es-row>
+        </div>
+
+        <div class="my-500">
+            <h2>Green</h2>
+            <es-row>
+                <es-col
+                    v-for="[alias, value] in greens"
+                    :key="alias"
+                    cols="6"
+                    sm="4"
+                    md="3"
+                    lg="2"
+                    class="mb-100 text-center">
+                    <ds-color-swatch
+                        :is-light="
+                            [
+                                'green-50',
+                                'green-100',
+                                'green-200',
+                                'green-300',
+                                'green-400',
+                                'green-500',
+                                'green-600',
+                            ].includes(alias)
+                        "
+                        :hex="value"
+                        :show-border="['green-50', 'green-100'].includes(alias)"
+                        :token="alias" />
+                </es-col>
+            </es-row>
+        </div>
+
+        <div class="my-500">
             <h2>Neutrals</h2>
             <es-row>
                 <es-col
@@ -212,66 +266,21 @@ onMounted(async () => {
 
         <div class="my-500">
             <h2>Feedback</h2>
-
-            <es-row class="mt-200">
-                <es-col lg="6">
-                    <h3>Success</h3>
-                    <es-row>
-                        <es-col
-                            v-for="[alias, value] in successColors"
-                            :key="alias"
-                            cols="6"
-                            sm="4"
-                            md="3"
-                            lg="4"
-                            class="mb-100 text-center">
-                            <ds-color-swatch
-                                :is-light="true"
-                                :hex="value"
-                                :show-border="['success-50'].includes(alias)"
-                                :token="alias" />
-                        </es-col>
-                    </es-row>
-                </es-col>
-
-                <es-col lg="6">
-                    <h3>Warning</h3>
-                    <es-row>
-                        <es-col
-                            v-for="[alias, value] in warningColors"
-                            :key="alias"
-                            cols="6"
-                            sm="4"
-                            md="3"
-                            lg="4"
-                            class="mb-100 text-center">
-                            <ds-color-swatch
-                                :is-light="true"
-                                :hex="value"
-                                :show-border="['warning-50'].includes(alias)"
-                                :token="alias" />
-                        </es-col>
-                    </es-row>
-                </es-col>
-
-                <es-col lg="6">
-                    <h3>Error</h3>
-                    <es-row>
-                        <es-col
-                            v-for="[alias, value] in errorColors"
-                            :key="alias"
-                            cols="6"
-                            sm="4"
-                            md="3"
-                            lg="4"
-                            class="mb-100 text-center">
-                            <ds-color-swatch
-                                :is-light="true"
-                                :hex="value"
-                                :show-border="['error-50'].includes(alias)"
-                                :token="alias" />
-                        </es-col>
-                    </es-row>
+            <p>Use green for success and red for errors. Warning has its own colors:</p>
+            <es-row>
+                <es-col
+                    v-for="[alias, value] in warningColors"
+                    :key="alias"
+                    cols="6"
+                    sm="4"
+                    md="3"
+                    lg="2"
+                    class="mb-100 text-center">
+                    <ds-color-swatch
+                        :is-light="true"
+                        :hex="value"
+                        :show-border="['warning-50'].includes(alias)"
+                        :token="alias" />
                 </es-col>
             </es-row>
         </div>
@@ -534,6 +543,42 @@ onMounted(async () => {
             </div>
 
             <div class="my-200">
+                <h3>Feedback</h3>
+                <es-row>
+                    <es-col
+                        v-for="(value, alias) in successColors"
+                        :key="alias"
+                        cols="6"
+                        sm="4"
+                        md="3"
+                        lg="2"
+                        class="mb-200">
+                        <ds-color-swatch
+                            :is-light="['success-50', 'success-500'].includes(alias)"
+                            :hex="value"
+                            :show-border="['success-50'].includes(alias)"
+                            :token="alias" />
+                    </es-col>
+                </es-row>
+                <es-row>
+                    <es-col
+                        v-for="(value, alias) in errorColors"
+                        :key="alias"
+                        cols="6"
+                        sm="4"
+                        md="3"
+                        lg="2"
+                        class="mb-200">
+                        <ds-color-swatch
+                            :is-light="['error-50', 'error-500'].includes(alias)"
+                            :hex="value"
+                            :show-border="['error-50'].includes(alias)"
+                            :token="alias" />
+                    </es-col>
+                </es-row>
+            </div>
+
+            <div class="my-200">
                 <h3>Product Colors</h3>
                 <p>
                     These colors are used to generate
@@ -556,7 +601,7 @@ onMounted(async () => {
                         class="mb-200">
                         <ds-color-swatch
                             :hex="value"
-                            :is-light="['danger', 'info', 'light', 'success', 'warning'].includes(alias)"
+                            :is-light="['info', 'light', 'warning'].includes(alias)"
                             :token="alias" />
                     </es-col>
                 </es-row>

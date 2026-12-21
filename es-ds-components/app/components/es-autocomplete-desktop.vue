@@ -532,13 +532,18 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 @use '@energysage/es-ds-styles/scss/variables' as variables;
 
-/* without the overlay, the field takes es-dropdown-select's focus ring, whose
- * contrast change es-form-input's lighter border lacks. the class gate hands
- * that ring to the highlighted option during keyboard navigation. */
+/* without the overlay, the field takes the focus look every .form-control has,
+ * drawn on focus-within since the focusable input sits inside the field. the
+ * class gate hands the ring to the highlighted option during keyboard navigation. */
 .es-autocomplete-field--focus-ring:focus-within {
-    border-color: variables.$blue-600;
-    outline: 0.125rem solid variables.$blue-600;
-    outline-offset: 0.125rem;
+    box-shadow: variables.$input-focus-glow;
+    outline: variables.$input-focus-outline-width solid variables.$input-focus-outline-color;
+    outline-offset: variables.$input-focus-outline-offset;
+
+    /* an invalid field keeps its red border, as a focused .form-control does */
+    &:not(.is-invalid) {
+        border-color: variables.$input-focus-border-color;
+    }
 }
 
 /* with showOverlayOnFocus the field has no focus styling of its own: the

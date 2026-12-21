@@ -163,16 +163,23 @@ const hide = () => {
 .es-dropdown {
     user-select: none;
 
-    &:hover,
-    &:active,
-    &.focused-on-click {
+    &:not(.is-invalid):hover,
+    &:not(.is-invalid):active {
         border-color: variables.$blue-300;
     }
 
-    &.focused {
-        border-color: variables.$blue-600;
-        outline: 0.125rem solid variables.$blue-600;
-        outline-offset: 0.125rem;
+    /* the focus look every .form-control has, on click as well as keyboard focus.
+     * while an option has the keyboard ring, the field hands the ring to it. */
+    &.focused,
+    &.focused-on-click:not(:has(.input-focused[data-p-focused='true'])) {
+        box-shadow: variables.$input-focus-glow;
+        outline: variables.$input-focus-outline-width solid variables.$input-focus-outline-color;
+        outline-offset: variables.$input-focus-outline-offset;
+
+        /* an invalid field keeps its red border, as a focused .form-control does */
+        &:not(.is-invalid) {
+            border-color: variables.$input-focus-border-color;
+        }
     }
 
     .es-dropdown-input {
@@ -199,6 +206,8 @@ const hide = () => {
 .es-dropdown-panel {
     border: variables.$border-width solid variables.$gray-500;
     box-shadow: variables.$popover-box-shadow;
+    /* the panel sits inside the field, so it would take an invalid field's red text */
+    color: variables.$input-color;
     overflow: hidden;
 
     // matched animation to PrimeVue styled mode
