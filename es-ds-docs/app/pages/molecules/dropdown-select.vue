@@ -17,6 +17,7 @@ const selectedFruit = ref<string | undefined>(undefined);
 const selectedTropicalFruit = ref<string | undefined>(undefined);
 const selectedWelcomeBoxFruit = ref<string | undefined>(undefined);
 const selectedColor = ref<string | undefined>(undefined);
+const selectedSort = ref<string | undefined>('Lowest price');
 const selectedSize = ref<string | undefined>(undefined);
 const selectedContinent = ref<string | undefined>(undefined);
 
@@ -31,6 +32,7 @@ const fruits = [
 const tropicalFruits = ['Mango', 'Papaya', 'Pineapple', 'Coconut'];
 
 const colors = ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Indigo', 'Violet'];
+const sortOptions = ['Lowest price', 'Highest rating', 'Most reviews'];
 
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
@@ -75,7 +77,15 @@ const dropdownProps = [
         'String',
         'Select an option',
         `
-        Text to display above dropdown. Always pass one: without it, the label is hidden and defaults to "Select an option".
+        Text to display above dropdown. Always pass one, and use label-sr-only to hide it: without a label, screen readers announce only "Select an option".
+        `,
+    ],
+    [
+        'label-sr-only',
+        'Boolean',
+        'false',
+        `
+        Visually hides the label. The label is still announced to screen readers.
         `,
     ],
     [
@@ -162,14 +172,17 @@ const dropdownProps = [
         </div>
 
         <div class="mb-500">
-            <h2>Without a label</h2>
-            <p>Always give a dropdown a label, so everyone can tell what they're choosing.</p>
+            <h2>Hidden label</h2>
+            <p>Hide the label only when nearby text already makes the choice clear, like a sort menu above a list.</p>
             <div class="row">
-                <div class="col-md-6">
+                <div class="align-items-center col-md-6 d-flex justify-content-between">
+                    <p class="font-weight-semibold mb-0 mr-100">12 solar quotes</p>
                     <es-dropdown-select
-                        v-model="selectedColor"
-                        :options="colors" />
-                    <p class="text-muted">Selected: {{ selectedColor || 'None' }}</p>
+                        v-model="selectedSort"
+                        class="mb-0"
+                        label="Sort quotes by"
+                        label-sr-only
+                        :options="sortOptions" />
                 </div>
             </div>
         </div>

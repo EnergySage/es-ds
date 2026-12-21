@@ -31,6 +31,17 @@ describe('EsDropdownSelect label', () => {
 
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('`label` is required'));
     });
+
+    it('names the combobox with a visually hidden label', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        const wrapper = await mountDropdown({ labelSrOnly: true });
+        const label = wrapper.find(`[id="${combobox(wrapper).attributes('aria-labelledby')}"]`);
+
+        expect(label.text()).toBe('Preferred contact method');
+        expect(label.classes()).toContain('sr-only');
+        expect(warn).not.toHaveBeenCalled();
+    });
 });
 
 describe('EsDropdownSelect required', () => {

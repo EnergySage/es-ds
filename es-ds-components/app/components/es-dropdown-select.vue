@@ -4,6 +4,7 @@ import Dropdown from 'primevue/dropdown';
 interface Props {
     disabled?: boolean;
     label?: string;
+    labelSrOnly?: boolean;
     modelValue?: any;
     noOptionsText?: string;
     options?: string[] | { label: string; value: string }[];
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     options: () => [],
     placeholder: '',
     label: '',
+    labelSrOnly: false,
     required: false,
     state: null,
 });
@@ -27,7 +29,10 @@ const hasError = () => !!slots.errorMessage;
 
 // provide misconfiguration warnings in the console on local dev
 if (import.meta.dev && !props.label) {
-    console.warn('EsDropdownSelect: `label` is required; without it, screen readers announce "Select an option".');
+    console.warn(
+        'EsDropdownSelect: `label` is required; without it, screen readers announce "Select an option". To hide it, ' +
+            'pass `label-sr-only` as well.',
+    );
 }
 
 const emit = defineEmits(['update:modelValue']);
@@ -84,7 +89,7 @@ const hide = () => {
         <label
             :id="labelId"
             :for="id"
-            :class="{ 'sr-only': !label }"
+            :class="{ 'sr-only': !label || labelSrOnly }"
             @click="isLabelClicked = true">
             {{ label || 'Select an option' }}
             <!-- decoration: the combobox carries aria-required, so the asterisk would only be read out as "star" -->
