@@ -146,5 +146,16 @@ withDefaults(defineProps<Props>(), {
     .es-toggle:focus-visible:not([data-disabled]) & {
         box-shadow: variables.$custom-control-indicator-focus-box-shadow;
     }
+
+    // forced colors drop the track's fill, so a filled thumb shows that the toggle is on
+    @media (forced-colors: active) {
+        .es-toggle[data-state='checked'] & {
+            background-color: ButtonText;
+        }
+
+        .es-toggle[data-disabled] &[data-state='checked'] {
+            background-color: GrayText;
+        }
+    }
 }
 </style>
