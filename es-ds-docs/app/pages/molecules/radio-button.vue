@@ -13,6 +13,13 @@ const test2Options = ref([
 ]);
 const test2Selected = ref('first');
 
+const contactMethods = [
+    { text: 'Email', value: 'email' },
+    { text: 'Phone call', value: 'phone' },
+    { text: 'Text message', value: 'text' },
+];
+const selectedContactMethod = ref<string | undefined>(undefined);
+
 // Name, Type, Default, Description
 const radioButtonPropTableRows = [
     ['name', 'String', 'n/a', 'Required. Name of radio group'],
@@ -46,6 +53,25 @@ const radioButtonGroupPropTableRows = [
         'Optional. Must provide if not using the default slot. Allows radio input values to be passed as an array.',
     ],
     ['inline', 'Boolean', 'false', 'Optional. Attribute is passed down to children when using the options attribute'],
+    [
+        'required',
+        'Boolean',
+        'false',
+        'Optional. Shows a red asterisk next to the label and makes a default error message available.',
+    ],
+    [
+        'state',
+        'Boolean | null',
+        'null',
+        'Optional. Specifies the validity of the group. Can be true (success), false (error), or null (default).',
+    ],
+];
+
+// Name, Slot props, Description
+const radioButtonGroupSlotTableRows = [
+    ['default', 'options', 'The radio buttons to show. Use this instead of the options prop.'],
+    ['message', 'n/a', 'Helper text shown below the options.'],
+    ['errorMessage', 'n/a', "Error message shown below the options when 'state' is false."],
 ];
 
 const { $prism } = useNuxtApp();
@@ -108,6 +134,23 @@ onMounted(async () => {
         </div>
 
         <div class="my-500">
+            <h2>Context message</h2>
+            <es-radio-button-group
+                id="idFruitsContextMessage"
+                label="Please choose your favorite fruit.">
+                <es-radio-button
+                    v-for="fruit in fruits"
+                    :id="`id_${fruit.key}5`"
+                    :key="fruit.key"
+                    v-model="selectedFruit"
+                    :display-name="fruit.name"
+                    name="contextMessage"
+                    :value="fruit.key" />
+                <template #message> We'll pack this in your welcome box. </template>
+            </es-radio-button-group>
+        </div>
+
+        <div class="my-500">
             <h2>Disabled</h2>
             <es-radio-button-group
                 id="idFruitsDisabled"
@@ -135,9 +178,31 @@ onMounted(async () => {
             <div>selected: {{ test2Selected }}</div>
         </div>
 
+        <div class="my-500">
+            <h2>Error state</h2>
+            <es-radio-button-group
+                id="contact-method"
+                v-model="selectedContactMethod"
+                label="How should installers contact you?"
+                name="contactMethod"
+                :options="contactMethods"
+                required
+                :state="!!selectedContactMethod">
+                <template #errorMessage> Please choose how you'd like to be contacted. </template>
+            </es-radio-button-group>
+        </div>
+
         <div class="mb-500">
             <h2>EsRadioButtonGroup props</h2>
             <ds-prop-table :rows="radioButtonGroupPropTableRows" />
+        </div>
+
+        <div class="mb-500">
+            <h2>EsRadioButtonGroup slots</h2>
+            <ds-prop-table
+                :columns="['Name', 'Slot props', 'Description']"
+                :rows="radioButtonGroupSlotTableRows"
+                :widths="{ md: ['3', '3', '6'] }" />
         </div>
 
         <div class="mb-500">

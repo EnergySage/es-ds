@@ -14,16 +14,6 @@ const props = withDefaults(defineProps<IProps>(), {
     displayName: '',
 });
 
-// Need to define the implicit emit from v-model, so that it can also get fired
-// from the label clicks
-const emit = defineEmits(['update:modelValue']);
-
-function handleRadioButtonClick() {
-    if (!props.disabled) {
-        emit('update:modelValue', props.value);
-    }
-}
-
 const model = defineModel<any>();
 const isChecked = computed(() => props.value === model.value);
 </script>
@@ -31,18 +21,16 @@ const isChecked = computed(() => props.value === model.value);
 <template>
     <label
         class="es-form-radio-card user-select-none w-100"
-        :class="{ active: isChecked, disabled: props.disabled }"
-        @click="handleRadioButtonClick">
+        :class="{ active: isChecked, disabled: props.disabled }">
+        <!-- A click on the card, or an arrow key, changes the input, which updates the v-model once -->
         <input
             :id="id"
-            ref="input-elem"
-            v-model="model"
-            :disabled="props.disabled"
-            type="radio"
-            :name="props.name"
-            :value="props.value"
             :checked="isChecked"
-            @click="handleRadioButtonClick" />
+            :disabled="props.disabled"
+            :name="props.name"
+            type="radio"
+            :value="props.value"
+            @change="model = props.value" />
         <slot>
             {{ displayName }}
         </slot>
@@ -209,6 +197,10 @@ $inner-circle-translate-y-from-top-desktop: $inner-circle-translate-x-from-left-
         pointer-events: none;
         position: absolute;
     }
+}
+
+.es-form-radio-cards.is-invalid .es-form-radio-card:not(.disabled) {
+    border-color: variables.$danger;
 }
 
 /* desktop has-icon styling (move radio button to bottom center) */
