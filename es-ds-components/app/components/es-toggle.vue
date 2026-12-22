@@ -51,6 +51,10 @@ withDefaults(defineProps<Props>(), {
 
     .es-toggle[data-disabled] ~ .es-toggle-label {
         color: variables.$custom-control-label-disabled-color;
+
+        @media (forced-colors: active) {
+            color: GrayText;
+        }
     }
 }
 

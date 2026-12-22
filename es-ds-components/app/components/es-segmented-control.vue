@@ -132,5 +132,15 @@ $transition-timing: 0.12s ease;
     :deep(.es-segmented-control-button) {
         color: variables.$gray-500;
     }
+
+    @media (forced-colors: active) {
+        :deep(.es-segmented-control-button) {
+            color: GrayText;
+        }
+
+        :deep(.es-segmented-control-button[data-p-highlight='true'] .es-segmented-control-label) {
+            border-color: GrayText;
+        }
+    }
 }
 </style>

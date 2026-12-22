@@ -249,12 +249,20 @@ $slide-animation-duration: 0.05s;
 
         :deep(.es-slider-handle) {
             border-color: GrayText;
+
+            &::before {
+                color: GrayText;
+            }
         }
     }
 
     .es-slider-labels {
         /* use important to override the utility class */
         color: variables.$gray-500 !important;
+
+        @media (forced-colors: active) {
+            color: GrayText !important;
+        }
     }
 }
 </style>
