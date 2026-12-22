@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import EsFormTextarea from './es-form-textarea.vue';
 
 function mountTextarea(props: Record<string, unknown> = {}, slots: Record<string, string> = {}) {
@@ -56,5 +56,38 @@ describe('EsFormTextarea description', () => {
         );
 
         expect(wrapper.find('textarea').attributes('aria-describedby')).toBe('notes-count notes-message');
+    });
+});
+
+// Validation libraries drive the field through `state`, the message slots, v-model and blur/change: the props API.
+describe('EsFormTextarea validation state', () => {
+    it('shows the error message only when state is false', async () => {
+        const slots = { errorMessage: 'Please shorten your notes.' };
+        const invalid = await mountTextarea({ state: false }, slots);
+        const neutral = await mountTextarea({ state: null }, slots);
+
+        expect(invalid.text()).toContain('Please shorten your notes.');
+        expect(neutral.text()).not.toContain('Please shorten your notes.');
+    });
+
+    it('sends each typed value through v-model', async () => {
+        const onUpdate = vi.fn();
+        const wrapper = await mountTextarea({ modelValue: '', 'onUpdate:modelValue': onUpdate });
+
+        await wrapper.find('textarea').setValue('Gate code 1234');
+
+        expect(onUpdate).toHaveBeenLastCalledWith('Gate code 1234');
+    });
+
+    it('passes blur and change through, for touch-on-blur validation', async () => {
+        const onBlur = vi.fn();
+        const onChange = vi.fn();
+        const wrapper = await mountTextarea({ onBlur, onChange });
+
+        await wrapper.find('textarea').trigger('change');
+        await wrapper.find('textarea').trigger('blur');
+
+        expect(onChange).toHaveBeenCalledOnce();
+        expect(onBlur).toHaveBeenCalledOnce();
     });
 });
