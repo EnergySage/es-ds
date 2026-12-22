@@ -40,13 +40,25 @@ describe('EsFormInput description', () => {
         expect(describedByTexts(wrapper)).toEqual(['Use your work email.', 'We never share your email.']);
     });
 
-    it('reads the error message when the field is invalid', async () => {
+    it('reads the message, then the error, when the field is invalid', async () => {
         const wrapper = await mountInput(
             { state: false },
             { errorMessage: 'Please enter a valid email address.', message: 'We never share your email.' },
         );
 
-        expect(describedByTexts(wrapper)).toEqual(['Please enter a valid email address.']);
+        expect(describedByTexts(wrapper)).toEqual([
+            'We never share your email.',
+            'Please enter a valid email address.',
+        ]);
+    });
+
+    it('reads the message, then the success message, when the field is valid', async () => {
+        const wrapper = await mountInput(
+            { state: true },
+            { message: 'We never share your email.', successMessage: 'Looks good.' },
+        );
+
+        expect(describedByTexts(wrapper)).toEqual(['We never share your email.', 'Looks good.']);
     });
 
     it('reads the default required message when the field is invalid and has no error message', async () => {
@@ -71,6 +83,28 @@ describe('EsFormInput description', () => {
     });
 });
 
+describe('EsFormInput required', () => {
+    it('marks the input required for screen readers', async () => {
+        const required = await mountInput({ required: true });
+        const optional = await mountInput();
+
+        expect(required.find('input').attributes('aria-required')).toBe('true');
+        expect(optional.find('input').attributes('aria-required')).toBeUndefined();
+    });
+
+    it("keeps the browser's own required check off the input", async () => {
+        const wrapper = await mountInput({ required: true });
+
+        expect(wrapper.find('input').attributes('required')).toBeUndefined();
+    });
+
+    it('hides the asterisk from screen readers, which hear required from the input', async () => {
+        const wrapper = await mountInput({ required: true });
+
+        expect(wrapper.find('label [aria-hidden="true"]').text()).toBe('*');
+    });
+});
+
 // Validation libraries drive the field through `state`, the message slots, v-model and blur/change: the props API.
 describe('EsFormInput validation state', () => {
     it('marks the input invalid only when state is false', async () => {
@@ -90,6 +124,15 @@ describe('EsFormInput validation state', () => {
 
         expect(invalid.text()).toContain('Please enter a valid email address.');
         expect(neutral.text()).not.toContain('Please enter a valid email address.');
+    });
+
+    it('keeps the message visible while the error shows', async () => {
+        const wrapper = await mountInput(
+            { state: false },
+            { errorMessage: 'Please enter a valid email address.', message: 'We never share your email.' },
+        );
+
+        expect(wrapper.text()).toContain('We never share your email.');
     });
 
     it('sends each typed value through v-model', async () => {

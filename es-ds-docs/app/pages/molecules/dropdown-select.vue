@@ -15,6 +15,7 @@ onMounted(async () => {
 
 const selectedFruit = ref<string | undefined>(undefined);
 const selectedTropicalFruit = ref<string | undefined>(undefined);
+const selectedWelcomeBoxFruit = ref<string | undefined>(undefined);
 const selectedColor = ref<string | undefined>(undefined);
 const selectedSize = ref<string | undefined>(undefined);
 const selectedContinent = ref<string | undefined>(undefined);
@@ -74,7 +75,15 @@ const dropdownProps = [
         'String',
         'Select an option',
         `
-        Text to display above dropdown. When not specified, the label will be hidden and default to "Select an option" for accessibility purposes.
+        Text to display above dropdown. Always pass one, and use label-sr-only to hide it: without a label, screen readers announce only "Select an option".
+        `,
+    ],
+    [
+        'label-sr-only',
+        'Boolean',
+        'false',
+        `
+        Visually hides the label. The label is still announced to screen readers.
         `,
     ],
     [
@@ -106,7 +115,7 @@ const dropdownProps = [
         'Boolean',
         'false',
         `
-        When true, a red asterisk is displayed next to the label.
+        When true, a red asterisk is displayed next to the label and a default error message is available.
         `,
     ],
     [
@@ -162,10 +171,13 @@ const dropdownProps = [
 
         <div class="mb-500">
             <h2>Hidden label</h2>
+            <p>Hide the label only when nearby text already makes the choice clear.</p>
             <div class="row">
                 <div class="col-md-6">
                     <es-dropdown-select
                         v-model="selectedColor"
+                        label="Select a color"
+                        label-sr-only
                         :options="colors" />
                     <p class="text-muted">Selected: {{ selectedColor || 'None' }}</p>
                 </div>
@@ -196,6 +208,7 @@ const dropdownProps = [
                 <div class="col-md-6">
                     <es-dropdown-select
                         v-model="selectedSize"
+                        label="Select a size"
                         no-options-text="No sizes available"
                         :options="[]" />
                 </div>
@@ -240,6 +253,24 @@ const dropdownProps = [
                         required
                         :options="tropicalFruits"
                         :state="!!selectedTropicalFruit">
+                        <template #errorMessage> Please select an option from the dropdown. </template>
+                    </es-dropdown-select>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-500">
+            <h2>Error state with message</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <es-dropdown-select
+                        v-model="selectedWelcomeBoxFruit"
+                        label="Select a tropical fruit"
+                        placeholder="Choose a fruit"
+                        required
+                        :options="tropicalFruits"
+                        :state="!!selectedWelcomeBoxFruit">
+                        <template #message> We'll pack this in your welcome box. </template>
                         <template #errorMessage> Please select an option from the dropdown. </template>
                     </es-dropdown-select>
                 </div>

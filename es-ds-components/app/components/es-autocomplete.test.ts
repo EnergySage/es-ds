@@ -54,6 +54,29 @@ describe('EsAutocomplete validation state', () => {
         ]);
     });
 
+    it('keeps the message visible and reads it between the usage hint and the error', async () => {
+        const wrapper = await mountAutocomplete(
+            { state: false },
+            { errorMessage: 'Please enter your favorite fruit.', message: 'We will send you one every month.' },
+        );
+
+        expect(wrapper.text()).toContain('We will send you one every month.');
+        expect(describedByTexts(wrapper)).toEqual([
+            'Type your search and select from dropdown suggestions.',
+            'We will send you one every month.',
+            'Please enter your favorite fruit.',
+        ]);
+    });
+
+    it('reads the message after the usage hint when the field is valid', async () => {
+        const wrapper = await mountAutocomplete({}, { message: 'We will send you one every month.' });
+
+        expect(describedByTexts(wrapper)).toEqual([
+            'Type your search and select from dropdown suggestions.',
+            'We will send you one every month.',
+        ]);
+    });
+
     it('reads the default required message when a required field is invalid and has no error message', async () => {
         const wrapper = await mountAutocomplete({ required: true, state: false });
 

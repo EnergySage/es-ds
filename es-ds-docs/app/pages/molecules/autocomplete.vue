@@ -111,6 +111,7 @@ const handleLongTextComplete = (query: string) => {
 
 // error state example
 const errorQuery = ref('');
+const errorMessageQuery = ref('');
 const errorQueryWithValue = ref('banana');
 const errorSuggestions = ref<EsAutocompleteSuggestion[]>([]);
 const onErrorComplete = (query: string) => {
@@ -359,7 +360,7 @@ const autocompleteSlots = [
         'message',
         'n/a',
         `
-        Muted helper message shown below the input when there is no error.
+        Muted helper message shown below the input, which stays visible alongside an error.
         `,
     ],
 ];
@@ -580,6 +581,25 @@ onMounted(async () => {
         </div>
 
         <div class="mb-500">
+            <h2>Message</h2>
+            <es-row>
+                <es-col md="6">
+                    <es-autocomplete
+                        v-model="fruitQuery"
+                        label="Favorite fruit"
+                        placeholder="Search for a fruit"
+                        :suggestions="fruitSuggestions"
+                        @complete="handleFruitComplete">
+                        <template #message> We will send you one of these every month. </template>
+                    </es-autocomplete>
+                </es-col>
+            </es-row>
+            <p class="text-break text-muted">
+                {{ `value: ${fruitQuery || '[empty]'}` }}
+            </p>
+        </div>
+
+        <div class="mb-500">
             <h2>Error state</h2>
             <es-row>
                 <es-col md="6">
@@ -610,22 +630,23 @@ onMounted(async () => {
         </div>
 
         <div class="mb-500">
-            <h2>Message</h2>
+            <h2>Error state with message</h2>
             <es-row>
                 <es-col md="6">
                     <es-autocomplete
-                        v-model="fruitQuery"
+                        id="autocomplete-error-message"
+                        v-model="errorMessageQuery"
                         label="Favorite fruit"
                         placeholder="Search for a fruit"
-                        :suggestions="fruitSuggestions"
-                        @complete="handleFruitComplete">
+                        required
+                        :state="errorMessageQuery ? null : false"
+                        :suggestions="errorSuggestions"
+                        @complete="onErrorComplete">
                         <template #message> We will send you one of these every month. </template>
+                        <template #errorMessage> Please enter a search term. </template>
                     </es-autocomplete>
                 </es-col>
             </es-row>
-            <p class="text-break text-muted">
-                {{ `value: ${fruitQuery || '[empty]'}` }}
-            </p>
         </div>
 
         <div class="mb-500">

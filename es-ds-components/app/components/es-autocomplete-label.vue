@@ -16,7 +16,7 @@ defineProps<Props>();
         :class="{ 'sr-only': labelSrOnly }"
         :for="htmlFor">
         {{ label }}
-        <!-- decoration: the field itself carries aria-required, so the
+        <!-- decoration: the field itself has aria-required, so the
              asterisk would only be read out as "star" on top of it -->
         <span
             v-if="required"
