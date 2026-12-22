@@ -43,6 +43,9 @@ defineExpose({ inputEl });
              value (copy-on-highlight), and declaring that keeps VoiceOver's
              cursor anchored in the field while it announces each option, as on
              Google's and Amazon's comboboxes -->
+        <!-- aria-required rather than required: the native attribute lets the
+             browser block the form's submit with its own tooltip before the
+             app's validation runs -->
         <input
             :id="inputId"
             ref="inputEl"
@@ -57,9 +60,9 @@ defineExpose({ inputEl });
             :aria-expanded="listboxOpen"
             :aria-invalid="state === false ? true : undefined"
             :aria-label="ariaLabel"
+            :aria-required="required ? true : undefined"
             :disabled="disabled"
             :placeholder="placeholder"
-            :required="required"
             :value="combobox.displayValue.value"
             @input="combobox.onInput"
             @keydown="combobox.onKeydown" />
