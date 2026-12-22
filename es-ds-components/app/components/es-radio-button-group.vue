@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // The fieldset binds $attrs itself, so that a consumer's aria-describedby joins the group's own instead of replacing it.
+// Its role is radiogroup because a fieldset's own group role doesn't support aria-required or aria-invalid.
 defineOptions({
     inheritAttrs: false,
 });
@@ -56,7 +57,6 @@ const describedBy = () =>
 </script>
 
 <template>
-    <!-- radiogroup, because a fieldset's own group role doesn't support aria-required or aria-invalid -->
     <fieldset
         :id="id"
         v-bind="$attrs"
