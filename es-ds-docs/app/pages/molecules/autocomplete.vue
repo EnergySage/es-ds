@@ -470,7 +470,6 @@ onMounted(async () => {
             </p>
             <es-form
                 class="mb-100 mb-md-0"
-                novalidate
                 @submit.stop.prevent="handleAddressSubmit">
                 <es-row>
                     <es-col md="6">
@@ -526,7 +525,6 @@ onMounted(async () => {
             </p>
             <es-form
                 class="mb-100 mb-md-0"
-                novalidate
                 @submit.stop.prevent="handleMoleculeSubmit">
                 <es-row>
                     <es-col

@@ -19,6 +19,19 @@ function describedByTexts(wrapper: Awaited<ReturnType<typeof mountAutocomplete>>
     return ids.map((id) => wrapper.find(`[id="${id}"]`).text());
 }
 
+describe('EsAutocomplete required', () => {
+    it("announces required on each combobox without the browser's own required check", async () => {
+        const wrapper = await mountAutocomplete({ required: true });
+        const comboboxes = wrapper.findAll('input[role="combobox"]');
+
+        expect(comboboxes.length).toBeGreaterThan(0);
+        comboboxes.forEach((combobox) => {
+            expect(combobox.attributes('aria-required')).toBe('true');
+            expect(combobox.attributes('required')).toBeUndefined();
+        });
+    });
+});
+
 // Validation libraries drive the field through `state`, the error slot, v-model and blur: the props API.
 describe('EsAutocomplete validation state', () => {
     it('marks the combobox invalid only when state is false', async () => {
