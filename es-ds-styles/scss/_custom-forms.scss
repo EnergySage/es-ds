@@ -189,6 +189,24 @@
       }
     }
   }
+
+  // forced colors keep an icon's own color, so the icon is a mask over the theme's color instead
+  @media (forced-colors: active) {
+    .custom-control-input:checked ~ .custom-control-label::after,
+    .custom-control-input:indeterminate ~ .custom-control-label::after {
+      background: CanvasText;
+      mask: functions.escape-svg(variables.$custom-checkbox-indicator-icon-checked) center / variables.$custom-checkbox-indicator-bg-size no-repeat;
+    }
+
+    .custom-control-input:indeterminate ~ .custom-control-label::after {
+      mask-image: functions.escape-svg(variables.$custom-checkbox-indicator-icon-indeterminate);
+    }
+
+    .custom-control-input:disabled:checked ~ .custom-control-label::after,
+    .custom-control-input:disabled:indeterminate ~ .custom-control-label::after {
+      background: GrayText;
+    }
+  }
 }
 
 // Radios
@@ -227,6 +245,18 @@
     }
     &::after {
       background-image: functions.escape-svg(variables.$custom-radio-indicator-icon-checked-disabled);
+    }
+  }
+
+  // forced colors keep an icon's own color, so the icon is a mask over the theme's color instead
+  @media (forced-colors: active) {
+    .custom-control-label::after {
+      background: CanvasText;
+      mask: functions.escape-svg(variables.$custom-radio-indicator-icon-checked) center / variables.$custom-control-indicator-bg-size no-repeat;
+    }
+
+    .custom-control-input:disabled:checked ~ .custom-control-label::after {
+      background: GrayText;
     }
   }
 }

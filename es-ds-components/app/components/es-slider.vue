@@ -135,6 +135,12 @@ $slide-animation-duration: 0.05s;
     height: 10px;
     margin-bottom: 1rem;
     position: relative;
+
+    /* forced colors drop backgrounds, so an outline shows the bar's full length */
+    @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+    }
 }
 
 :deep(.es-slider-range) {
@@ -144,6 +150,10 @@ $slide-animation-duration: 0.05s;
 
     @media not (prefers-reduced-motion) {
         transition: width $slide-animation-duration ease-in-out;
+    }
+
+    @media (forced-colors: active) {
+        background: Highlight;
     }
 }
 
@@ -225,6 +235,20 @@ $slide-animation-duration: 0.05s;
         &::before {
             background-color: variables.$gray-300;
             color: variables.$gray-500;
+        }
+    }
+
+    @media (forced-colors: active) {
+        :deep(.es-slider-root) {
+            outline-color: GrayText;
+        }
+
+        :deep(.es-slider-range) {
+            background: GrayText;
+        }
+
+        :deep(.es-slider-handle) {
+            border-color: GrayText;
         }
     }
 
