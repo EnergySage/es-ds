@@ -10,7 +10,7 @@ interface IProps {
 }
 
 const props = withDefaults(defineProps<IProps>(), {
-    rating: 0,
+    rating: undefined,
     readOnly: true,
     width: '20px',
     height: '20px',
@@ -18,7 +18,17 @@ const props = withDefaults(defineProps<IProps>(), {
 });
 
 const model = defineModel<number>();
-model.value = props.rating;
+
+// a v-model value is only replaced when a rating is passed
+watch(
+    () => props.rating,
+    (rating) => {
+        if (rating !== undefined) {
+            model.value = rating;
+        }
+    },
+    { immediate: true },
+);
 
 // Rounds to nearest .5
 const round = (value: number) => (value ? Math.round(value * 2) / 2 : 0);

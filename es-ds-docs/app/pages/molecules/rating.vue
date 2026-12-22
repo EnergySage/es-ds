@@ -1,6 +1,11 @@
 <script setup lang="ts">
 const propTableRows = [
-    ['rating', 'Number', '0', 'Starting rating value 0-5, with .5 values available in read only mode'],
+    [
+        'rating',
+        'Number',
+        'n/a',
+        'Rating to show, 0-5, with .5 values available in read only mode. Leave it out when using v-model.',
+    ],
     ['rounded', 'Boolean', 'true', 'Round rating to nearest .5'],
     ['read-only', 'Boolean', 'true', 'Disable changing the rating'],
     ['width', 'String', '20px', 'Icon width'],

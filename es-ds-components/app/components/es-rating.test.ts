@@ -39,6 +39,13 @@ describe('es-rating input', () => {
         expect(updates()).toHaveLength(before);
     });
 
+    it('keeps the starting v-model value', async () => {
+        const { filled, updates } = await mountRating({ modelValue: 3, rating: undefined });
+
+        expect(filled()).toBe(3);
+        expect(updates()).toEqual([]);
+    });
+
     it('emits the clicked rating once', async () => {
         const { filled, hover, leave, stars, updates } = await mountRating();
         const before = updates().length;
@@ -69,5 +76,21 @@ describe('es-rating input', () => {
         const disabled = await mountRating({ disabled: true });
         await disabled.hover(5);
         expect(disabled.filled()).toBe(2);
+    });
+});
+
+describe('es-rating read-only', () => {
+    it('shows a rating that changes after mount', async () => {
+        const wrapper = await mountSuspended(EsRating, { props: { rating: 0 } });
+        expect(wrapper.find('[aria-label="0 out of 5 stars"]').exists()).toBe(true);
+
+        await wrapper.setProps({ rating: 4.5 });
+        expect(wrapper.find('[aria-label="4.5 out of 5 stars"]').exists()).toBe(true);
+    });
+
+    it('shows no stars filled when no rating is passed', async () => {
+        const wrapper = await mountSuspended(EsRating);
+
+        expect(wrapper.find('[aria-label="0 out of 5 stars"]').exists()).toBe(true);
     });
 });
