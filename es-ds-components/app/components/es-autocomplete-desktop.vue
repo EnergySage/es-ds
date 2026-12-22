@@ -530,6 +530,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss" scoped>
+@use '@energysage/es-ds-styles/scss/mixins/focus-outline' as focus-outline;
 @use '@energysage/es-ds-styles/scss/variables' as variables;
 
 /* without the overlay, the field takes the focus look every .form-control has,
@@ -537,8 +538,7 @@ onBeforeUnmount(() => {
  * class gate hands the ring to the highlighted option during keyboard navigation. */
 .es-autocomplete-field--focus-ring:focus-within {
     box-shadow: variables.$input-focus-glow;
-    outline: variables.$input-focus-outline-width solid variables.$input-focus-outline-color;
-    outline-offset: variables.$input-focus-outline-offset;
+    @include focus-outline.focus-outline;
 
     /* an invalid field keeps its red border, as a focused .form-control does */
     &:not(.is-invalid) {

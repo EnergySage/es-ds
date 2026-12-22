@@ -1,0 +1,23 @@
+@use "../variables";
+
+// Focus outline
+//
+// The outline fields, buttons and the other controls without a focus halo show when focused. Put
+// `focus-outline-at-rest` on the element itself, `focus-outline` on its focus state, and
+// `outline-color` in its transition.
+
+// a transparent outline at rest, so the focus outline fades in by color alone
+@mixin focus-outline-at-rest {
+  outline: variables.$input-focus-outline-width solid transparent;
+  outline-offset: variables.$input-focus-outline-offset;
+
+  // forced colors paint a transparent outline in the system color, so there it has none at rest
+  @media (forced-colors: active) {
+    outline-style: none;
+  }
+}
+
+@mixin focus-outline {
+  outline: variables.$input-focus-outline-width solid variables.$input-focus-outline-color;
+  outline-offset: variables.$input-focus-outline-offset;
+}

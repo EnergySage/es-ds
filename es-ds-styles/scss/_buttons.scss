@@ -1,6 +1,7 @@
 @use "sass:map";
 @use "mixins/box-shadow";
 @use "mixins/buttons";
+@use "mixins/focus-outline";
 @use "mixins/hover";
 @use "mixins/transition";
 @use "variables";
@@ -26,14 +27,7 @@
   user-select: none;
   background-color: transparent;
   border: variables.$btn-border-width solid transparent;
-  // a transparent outline at rest, so the focus-visible outline fades in by color alone
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-
-  // forced colors paint a transparent outline in the system color, so there it has none at rest
-  @media (forced-colors: active) {
-    outline-style: none;
-  }
+  @include focus-outline.focus-outline-at-rest;
 
   @include buttons.button-size(variables.$btn-padding-y, variables.$btn-padding-x, variables.$btn-font-size, variables.$btn-line-height, variables.$btn-border-radius);
   /* this mixin already handles prefers-reduced-motion */

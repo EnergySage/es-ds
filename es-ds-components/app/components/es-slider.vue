@@ -75,10 +75,19 @@ const props = defineProps({
 // and only use props.startingValue if it's provided, otherwise use the value from the v-model
 const model = defineModel<number | number[]>();
 model.value = props.startingValue !== null ? props.startingValue : model.value;
+
+// PrimeVue focuses the handle from script when a drag starts, which browsers can treat as keyboard focus,
+// so this keeps the focus halo from staying on after a drag
+const isPointerFocus = ref(false);
 </script>
 
 <template>
-    <div :class="{ 'es-slider--disabled': props.disabled }">
+    <div
+        class="es-slider"
+        :class="{ 'es-slider--disabled': props.disabled, 'es-slider--pointer-focus': isPointerFocus }"
+        @focusout="isPointerFocus = false"
+        @keydown="isPointerFocus = false"
+        @pointerdown="isPointerFocus = true">
         <slider
             v-model="model"
             v-bind="$attrs"
@@ -116,23 +125,20 @@ model.value = props.startingValue !== null ? props.startingValue : model.value;
 <style lang="scss" scoped>
 @use '@energysage/es-ds-styles/scss/variables' as variables;
 
-$hover-focus-animation-duration: 0.15s;
 $slide-animation-duration: 0.05s;
 
 :deep(.es-slider-root) {
     background-color: variables.$gray-200;
     border-radius: 15px;
+    /* clicking the bar moves the handle there */
+    cursor: pointer;
     height: 10px;
     margin-bottom: 1rem;
     position: relative;
-
-    &[data-p-sliding='true'] .slider-handle {
-        box-shadow: 0 0 0 9px variables.$blue-50;
-    }
 }
 
 :deep(.es-slider-range) {
-    background: linear-gradient(90deg, variables.$blue-400, variables.$blue-800);
+    background: linear-gradient(90deg, variables.$blue-500, variables.$dark-blue);
     border-radius: 15px;
     height: 10px;
 
@@ -143,11 +149,12 @@ $slide-animation-duration: 0.05s;
 
 :deep(.es-slider-handle) {
     background-color: variables.$white;
-    border: 9px solid variables.$blue-700;
+    border: 8px solid variables.$blue-700;
     border-radius: 50%;
-    box-shadow: 0 1px 6px 0 rgba(34, 38, 51, 0.25);
+    box-shadow: variables.$custom-control-indicator-rest-box-shadow;
     cursor: pointer;
     height: 28px;
+    outline: none;
     /* important to prevent sliding from attempting to horizontally scroll on mobile */
     touch-action: none;
     transform: translate(-54%, -32%);
@@ -155,20 +162,29 @@ $slide-animation-duration: 0.05s;
 
     @media not (prefers-reduced-motion) {
         transition:
-            box-shadow $hover-focus-animation-duration ease-in-out,
+            variables.$custom-control-indicator-transition,
             left $slide-animation-duration ease-in-out;
     }
 
-    &:focus-visible {
-        outline: none;
-    }
-
     &:hover {
-        box-shadow: 0 0 0 9px variables.$blue-50;
+        box-shadow: variables.$custom-control-indicator-hover-box-shadow;
     }
 
-    &:focus {
-        box-shadow: 0 0 0 9px variables.$blue-300;
+    &:active {
+        box-shadow: variables.$custom-control-indicator-focus-box-shadow;
+    }
+}
+
+/* browsers drop :active once the handle moves, so PrimeVue's own attribute covers the rest of the drag */
+:deep(.es-slider-root[data-p-sliding='true'] .es-slider-handle) {
+    box-shadow: variables.$custom-control-indicator-focus-box-shadow;
+}
+
+.es-slider:not(.es-slider--pointer-focus) {
+    :deep(.es-slider-handle:focus-visible) {
+        box-shadow: variables.$custom-control-indicator-focus-box-shadow;
+        /* forced colors drop the halo and paint this outline in its place */
+        outline: variables.$input-focus-outline-width solid transparent;
     }
 }
 
@@ -176,7 +192,7 @@ $slide-animation-duration: 0.05s;
 :deep(.es-slider-handle::before) {
     align-items: center;
     background-color: variables.$blue-600;
-    border-radius: 50%;
+    border-radius: 100px;
     bottom: 32px;
     box-shadow: 0 1px 6px 0 rgba(34, 38, 51, 0.25);
     color: variables.$white;
@@ -185,10 +201,12 @@ $slide-animation-duration: 0.05s;
     font-weight: variables.$font-weight-bold;
     height: 52px;
     justify-content: center;
-    padding-bottom: 2px;
+    left: 50%;
+    min-width: 52px;
+    padding: 0 8px;
     position: absolute;
-    right: -22px;
-    width: 52px;
+    transform: translateX(-50%);
+    white-space: nowrap;
 }
 
 .es-slider--disabled {

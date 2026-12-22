@@ -158,6 +158,7 @@ const hide = () => {
 </template>
 
 <style lang="scss">
+@use '@energysage/es-ds-styles/scss/mixins/focus-outline' as focus-outline;
 @use '@energysage/es-ds-styles/scss/variables' as variables;
 
 .es-dropdown {
@@ -173,8 +174,7 @@ const hide = () => {
     &.focused,
     &.focused-on-click:not(:has(.input-focused[data-p-focused='true'])) {
         box-shadow: variables.$input-focus-glow;
-        outline: variables.$input-focus-outline-width solid variables.$input-focus-outline-color;
-        outline-offset: variables.$input-focus-outline-offset;
+        @include focus-outline.focus-outline;
 
         /* an invalid field keeps its red border, as a focused .form-control does */
         &:not(.is-invalid) {

@@ -5,6 +5,7 @@
 @use "border-radius";
 @use "box-shadow";
 @use "deprecate";
+@use "focus-outline";
 @use "gradients";
 
 // Form control focus state
@@ -24,8 +25,7 @@
     color: variables.$input-focus-color;
     background-color: variables.$input-focus-bg;
     border-color: variables.$input-focus-border-color;
-    outline: variables.$input-focus-outline-width solid variables.$input-focus-outline-color;
-    outline-offset: variables.$input-focus-outline-offset;
+    @include focus-outline.focus-outline;
     @if variables.$enable-shadows {
       @include box-shadow.box-shadow(variables.$input-box-shadow, variables.$input-focus-box-shadow);
     } @else {
