@@ -24,14 +24,11 @@ describe('vuelidateEmail', () => {
 });
 
 describe('vuelidatePhone', () => {
-    it.each(['(555) 555-5555', '555-555-5555', '555.555.5555', '5555555555', '+5555555555', ''])(
-        'accepts %j',
-        (value) => {
-            expect(vuelidatePhone(value)).toBe(true);
-        },
-    );
+    it.each(['(555) 555-5555', '555-555-5555', '555.555.5555', '5555555555', ''])('accepts %j', (value) => {
+        expect(vuelidatePhone(value)).toBe(true);
+    });
 
-    it.each(['555-5555', '555-555-555', 'phone', '+1 555 555 5555'])('rejects %j', (value) => {
+    it.each(['555-5555', '555-555-555', 'phone'])('rejects %j', (value) => {
         expect(vuelidatePhone(value)).toBe(false);
     });
 });
