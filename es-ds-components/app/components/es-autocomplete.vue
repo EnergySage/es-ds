@@ -60,13 +60,16 @@ const slots = useSlots();
 
 const id = useId();
 const errorId = `${id}-error`;
+const messageId = `${id}-message`;
 const helpId = `${id}-help`;
 const triggerHelpId = `${id}-trigger-help`;
 const showError = computed(() => props.state === false && (!!slots.errorMessage || props.required));
-const describedBy = computed(() => (showError.value ? `${helpId} ${errorId}` : helpId));
+// after the usage hint come the field's own message, then its error: the message stays beside an error
+const fieldTextIds = () => [slots.message && messageId, showError.value && errorId].filter(Boolean);
+const describedBy = computed(() => [helpId, ...fieldTextIds()].join(' '));
 // the mobile trigger gets its own hint: it says what activating the field does,
 // while the takeover input's says what to do once it has focus
-const triggerDescribedBy = computed(() => (showError.value ? `${triggerHelpId} ${errorId}` : triggerHelpId));
+const triggerDescribedBy = computed(() => [triggerHelpId, ...fieldTextIds()].join(' '));
 
 // the debounced 'complete' contract, minChars gating, and prompt/no-results
 // messaging live in useEsAutocompleteSearch so the contract is unit-testable
@@ -151,20 +154,21 @@ const { effectiveSuggestions, noResultsAnnouncement, onSelect, panelMessage, sug
             </es-autocomplete-mobile>
         </div>
         <small
+            v-if="$slots.message"
+            :id="messageId"
+            class="d-block text-muted">
+            <slot name="message" />
+        </small>
+        <small
             v-if="showError"
             :id="errorId"
             aria-live="polite"
-            class="text-danger"
+            class="d-block text-danger"
             role="status">
             <slot
                 v-if="$slots.errorMessage"
                 name="errorMessage" />
             <template v-else> This field is required. </template>
-        </small>
-        <small
-            v-else-if="$slots.message"
-            class="text-muted">
-            <slot name="message" />
         </small>
         <!-- aria-hidden keeps these hints out of a screen reader's reading order —
              they exist only to be resolved through aria-describedby on focus.

@@ -65,7 +65,7 @@ onMounted(async () => {
             <es-col
                 cols="12"
                 lg="8">
-                <form @submit.stop.prevent="onSubmit">
+                <es-form @submit.stop.prevent="onSubmit">
                     <es-form-msg
                         class="mt-100"
                         :show="formShowError"
@@ -96,7 +96,7 @@ onMounted(async () => {
                             </span>
                         </es-button>
                     </div>
-                </form>
+                </es-form>
             </es-col>
         </es-row>
         <ds-doc-source
