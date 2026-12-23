@@ -112,10 +112,12 @@ defineExpose({
                 <slot name="privacyText" />
             </div>
         </div>
+        <!-- nobody can reach this input, but accessibility checkers like WAVE report it as an error without a name -->
         <input
             ref="fileInput"
             type="file"
             :accept="accept"
+            :aria-labelledby="titleId"
             style="display: none"
             :multiple="multiple"
             @change="emit('change', $event)" />
