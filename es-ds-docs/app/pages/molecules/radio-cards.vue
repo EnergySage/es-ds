@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const form = ref({
+    homeOwnership: '',
     installTimeline: '',
     propertyType: '',
     storageReason: '',
@@ -9,6 +10,11 @@ const propertyTypeOptions = [
     { label: 'Home', value: 'residential' },
     { label: 'Business', value: 'commercial' },
     { label: 'Nonprofit', value: 'nonprofit' },
+];
+
+const homeOwnershipOptions = [
+    { id: 'home-ownership-own', text: 'I own my home', value: 'own' },
+    { id: 'home-ownership-rent', text: 'I rent my home', value: 'rent' },
 ];
 
 const storageReasonOptions: { [key: string]: any }[] = [
@@ -106,6 +112,24 @@ const propTableRowsRadioCards = [
     ['hasIcon', 'Boolean', 'false', 'Optional. Adds a "has-icon" class to the radiogroup'],
     ['labelClass', 'String', `''`, 'Optional. Apply class to the input label. Defaults to "font-size-h3"'],
     ['labelSrOnly', 'Boolean', 'false', 'Optional. Applies an `sr-only` class to the label'],
+    [
+        'required',
+        'Boolean',
+        'false',
+        'Optional. Shows a red asterisk next to the label and makes a default error message available.',
+    ],
+    [
+        'state',
+        'Boolean | null',
+        'null',
+        'Optional. Specifies the validity of the group. Can be true (success), false (error), or null (default).',
+    ],
+];
+
+// Name, Slot props, Description
+const slotTableRowsRadioCards = [
+    ['default', 'options', 'The radio cards to show. Use this instead of the options prop.'],
+    ['errorMessage', 'n/a', "Error message shown below the options when 'state' is false."],
 ];
 </script>
 
@@ -262,9 +286,40 @@ const propTableRowsRadioCards = [
             </p>
         </div>
 
+        <h2>Error state</h2>
+        <es-card class="mb-200 mb-lg-500">
+            <es-form-radio-cards
+                id="home-ownership"
+                v-model="form.homeOwnership"
+                label="Do you own your home?"
+                name="homeOwnership"
+                :options="homeOwnershipOptions"
+                required
+                :state="!!form.homeOwnership">
+                <template #errorMessage> Please tell us whether you own or rent. </template>
+            </es-form-radio-cards>
+            <p class="mb-0 mt-100">
+                To see the error again after selecting an option,
+                <es-button
+                    inline
+                    variant="link"
+                    @click="form.homeOwnership = ''"
+                    >clear the selection</es-button
+                >.
+            </p>
+        </es-card>
+
         <div class="mb-500">
             <h2>EsFormRadioCards props</h2>
             <ds-prop-table :rows="propTableRowsRadioCards" />
+        </div>
+
+        <div class="mb-500">
+            <h2>EsFormRadioCards slots</h2>
+            <ds-prop-table
+                :columns="['Name', 'Slot props', 'Description']"
+                :rows="slotTableRowsRadioCards"
+                :widths="{ md: ['3', '3', '6'] }" />
         </div>
 
         <div class="mb-500">

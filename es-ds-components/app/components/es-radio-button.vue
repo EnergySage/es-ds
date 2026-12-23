@@ -24,6 +24,8 @@ const inputId = computed(() => props.id || generatedId);
 
 const model = defineModel<any>();
 const isChecked = computed(() => props.value === model.value);
+
+const errorId = inject(ES_RADIO_GROUP_ERROR_ID_KEY, () => undefined);
 </script>
 
 <template>
@@ -33,6 +35,7 @@ const isChecked = computed(() => props.value === model.value);
         <!-- A click on the label, or an arrow key, changes the input, which updates the v-model once -->
         <input
             :id="inputId"
+            :aria-describedby="errorId()"
             :checked="isChecked"
             class="custom-control-input"
             :disabled="props.disabled"
