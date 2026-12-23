@@ -190,6 +190,15 @@ onMounted(async () => {
                 :state="!!selectedContactMethod">
                 <template #errorMessage> Please choose how you'd like to be contacted. </template>
             </es-radio-button-group>
+            <p class="mb-0 mt-100">
+                To see the error again after selecting an option,
+                <es-button
+                    inline
+                    variant="link"
+                    @click="selectedContactMethod = undefined"
+                    >clear the selection</es-button
+                >.
+            </p>
         </div>
 
         <div class="mb-500">

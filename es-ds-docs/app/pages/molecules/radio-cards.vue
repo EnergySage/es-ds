@@ -298,6 +298,15 @@ const slotTableRowsRadioCards = [
                 :state="!!form.homeOwnership">
                 <template #errorMessage> Please tell us whether you own or rent. </template>
             </es-form-radio-cards>
+            <p class="mb-0 mt-100">
+                To see the error again after selecting an option,
+                <es-button
+                    inline
+                    variant="link"
+                    @click="form.homeOwnership = ''"
+                    >clear the selection</es-button
+                >.
+            </p>
         </es-card>
 
         <div class="mb-500">
