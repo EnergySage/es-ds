@@ -1,6 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import type { DOMWrapper } from '@vue/test-utils';
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+import EsRadioButton from './es-radio-button.vue';
 import EsRadioButtonGroup from './es-radio-button-group.vue';
 
 const OPTIONS = [
@@ -15,9 +16,9 @@ function mountGroup(props: Record<string, unknown> = {}, slots: Record<string, s
     });
 }
 
-// The text each id in the group's aria-describedby points at, in order: what a screen reader reads after the name.
-function describedByTexts(wrapper: Awaited<ReturnType<typeof mountGroup>>) {
-    const ids = wrapper.find('[role="radiogroup"]').attributes('aria-describedby')?.split(' ') ?? [];
+// The text each id in the element's aria-describedby points at, in order: what a screen reader reads after the name.
+function describedByTexts(wrapper: Pick<VueWrapper, 'find'>, element: DOMWrapper<Element>) {
+    const ids = element.attributes('aria-describedby')?.split(' ') ?? [];
     return ids.map((id) => wrapper.find(`[id="${id}"]`).text());
 }
 
@@ -106,19 +107,46 @@ describe('EsRadioButtonGroup description', () => {
         expect(wrapper.find('[role="radiogroup"]').attributes('aria-describedby')).toBeUndefined();
     });
 
-    it('reads the message, then the error, when the group is invalid', async () => {
+    it('reads the message with the group, and the error with each radio button', async () => {
         const wrapper = await mountGroup(
             { state: false },
             { errorMessage: 'Please choose one.', message: 'You can change this later.' },
         );
 
-        expect(describedByTexts(wrapper)).toEqual(['You can change this later.', 'Please choose one.']);
+        const group = wrapper.find('[role="radiogroup"]');
+        const radios = wrapper.findAll('input[type="radio"]');
+
+        expect(describedByTexts(wrapper, group)).toEqual(['You can change this later.']);
+        expect(radios.map((radio) => describedByTexts(wrapper, radio))).toEqual([
+            ['Please choose one.'],
+            ['Please choose one.'],
+        ]);
+    });
+
+    it('reads the error with radio buttons in the default slot, only while it shows', async () => {
+        const wrapper = await mountSuspended(
+            {
+                components: { EsRadioButton, EsRadioButtonGroup },
+                props: { state: Boolean },
+                template: `
+                    <es-radio-button-group label="Choose a fruit" required :state="state">
+                        <div><es-radio-button name="fruit" value="apple" display-name="Apple" /></div>
+                    </es-radio-button-group>`,
+            },
+            { props: { state: false } },
+        );
+
+        expect(describedByTexts(wrapper, wrapper.find('input'))).toEqual(['This field is required.']);
+
+        await wrapper.setProps({ state: true });
+
+        expect(wrapper.find('input').attributes('aria-describedby')).toBeUndefined();
     });
 
     it('reads the default required message when the group is invalid and has no error message', async () => {
         const wrapper = await mountGroup({ required: true, state: false });
 
-        expect(describedByTexts(wrapper)).toEqual(['This field is required.']);
+        expect(describedByTexts(wrapper, wrapper.find('input'))).toEqual(['This field is required.']);
     });
 
     it('keeps the text a consumer linked, and reads it first', async () => {

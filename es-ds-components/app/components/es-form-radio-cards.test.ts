@@ -14,10 +14,10 @@ function mountCards(props: Record<string, unknown> = {}, slots: Record<string, s
     });
 }
 
-// The text each id in the group's aria-describedby points at, in order: what a screen reader reads after the name.
+// The text each card's aria-describedby points at: what a screen reader reads after the card's name.
 function describedByTexts(wrapper: Awaited<ReturnType<typeof mountCards>>) {
-    const ids = wrapper.find('[role="radiogroup"]').attributes('aria-describedby')?.split(' ') ?? [];
-    return ids.map((id) => wrapper.find(`[id="${id}"]`).text());
+    const ids = wrapper.findAll('input').map((input) => input.attributes('aria-describedby'));
+    return ids.map((id) => id && wrapper.find(`[id="${id}"]`).text());
 }
 
 describe('EsFormRadioCards name', () => {
@@ -52,25 +52,25 @@ describe('EsFormRadioCards description', () => {
     it('has none when there is no error', async () => {
         const wrapper = await mountCards();
 
-        expect(wrapper.find('[role="radiogroup"]').attributes('aria-describedby')).toBeUndefined();
+        expect(describedByTexts(wrapper)).toEqual([undefined, undefined]);
     });
 
-    it('reads the error when the group is invalid', async () => {
+    it('reads the error with each card when the group is invalid', async () => {
         const wrapper = await mountCards({ state: false }, { errorMessage: 'Please choose one.' });
 
-        expect(describedByTexts(wrapper)).toEqual(['Please choose one.']);
+        expect(describedByTexts(wrapper)).toEqual(['Please choose one.', 'Please choose one.']);
     });
 
     it('reads the default required message when the group is invalid and has no error message', async () => {
         const wrapper = await mountCards({ required: true, state: false });
 
-        expect(describedByTexts(wrapper)).toEqual(['This field is required.']);
+        expect(describedByTexts(wrapper)).toEqual(['This field is required.', 'This field is required.']);
     });
 
-    it('keeps the text a consumer linked, and reads it before the error', async () => {
+    it('keeps the text a consumer linked to the group', async () => {
         const wrapper = await mountCards({ 'aria-describedby': 'page-note', required: true, state: false });
 
-        expect(wrapper.find('[role="radiogroup"]').attributes('aria-describedby')).toBe('page-note property-error');
+        expect(wrapper.find('[role="radiogroup"]').attributes('aria-describedby')).toBe('page-note');
     });
 });
 

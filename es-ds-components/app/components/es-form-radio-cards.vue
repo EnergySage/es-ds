@@ -1,10 +1,4 @@
 <script setup lang="ts">
-// The fieldset binds $attrs itself, so that a consumer's aria-describedby joins the group's own instead of replacing it.
-// Its role is radiogroup because a fieldset's own group role doesn't support aria-required or aria-invalid.
-defineOptions({
-    inheritAttrs: false,
-});
-
 interface Option {
     disabled?: boolean;
     id: string;
@@ -45,27 +39,23 @@ function handleUpdate(value: any) {
     emit('update:model-value', value);
 }
 
-const attrs = useAttrs();
 const slots = useSlots();
 
 const hasError = () => !!slots.errorMessage;
 const showsError = () => props.state === false && (hasError() || props.required);
 
-// The error is read out with the group's name, after anything the consumer linked with its own aria-describedby.
-const describedBy = () =>
-    [attrs['aria-describedby'], showsError() && `${props.id}-error`].filter(Boolean).join(' ') || undefined;
+provide(ES_RADIO_GROUP_ERROR_ID_KEY, () => (showsError() ? `${props.id}-error` : undefined));
 </script>
 
 <template>
     <fieldset
         :id="`${props.id}-fieldset`"
-        v-bind="$attrs"
-        :aria-describedby="describedBy()"
         :aria-invalid="state === false || undefined"
         :aria-labelledby="`${props.id}-legend`"
         :aria-required="required || undefined"
         class="mb-100"
         role="radiogroup">
+        <!-- the role is radiogroup because a fieldset's own group role doesn't support aria-required or aria-invalid -->
         <legend
             :id="`${props.id}-legend`"
             class="font-size-h1 font-weight-bolder mb-200 pb-0 text-dark"
