@@ -45,9 +45,17 @@ const showsError = () => props.state === false && (hasError() || props.required)
 const ariaInvalid = () => attrs['aria-invalid'];
 const ariaRequired = () => attrs['aria-required'];
 
+const groupErrorId = inject(ES_CHECKBOX_GROUP_ERROR_ID_KEY, () => undefined);
+
 // The hint and error are read out with the checkbox, after anything the consumer linked with its own aria-describedby.
+// The error of the group it is in comes last.
 const describedBy = () =>
-    [attrs['aria-describedby'], showsMessage() && `${props.id}-message`, showsError() && `${props.id}-error`]
+    [
+        attrs['aria-describedby'],
+        showsMessage() && `${props.id}-message`,
+        showsError() && `${props.id}-error`,
+        groupErrorId(),
+    ]
         .filter(Boolean)
         .join(' ') || undefined;
 </script>

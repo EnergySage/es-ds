@@ -49,12 +49,11 @@ const hasError = () => !!slots.errorMessage;
 const showsMessage = () => !!slots.message;
 const showsError = () => props.state === false && (hasError() || props.required);
 
-// The hint and error are read out with the group's name, after anything the consumer linked with its own
-// aria-describedby.
+provide(ES_CHECKBOX_GROUP_ERROR_ID_KEY, () => (showsError() ? `${baseId.value}-error` : undefined));
+
+// The hint is read out with the group's name, after anything the consumer linked with its own aria-describedby.
 const describedBy = () =>
-    [attrs['aria-describedby'], showsMessage() && `${baseId.value}-message`, showsError() && `${baseId.value}-error`]
-        .filter(Boolean)
-        .join(' ') || undefined;
+    [attrs['aria-describedby'], showsMessage() && `${baseId.value}-message`].filter(Boolean).join(' ') || undefined;
 </script>
 
 <template>

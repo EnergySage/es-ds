@@ -1,5 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+import EsFormCheckbox from './es-form-checkbox.vue';
 import EsFormCheckboxGroup from './es-form-checkbox-group.vue';
 
 const OPTIONS = [
@@ -17,10 +19,10 @@ function mountGroup(props: Record<string, unknown> = {}, slots: Record<string, s
 
 const checkboxes = (wrapper: Awaited<ReturnType<typeof mountGroup>>) => wrapper.findAll('input[type="checkbox"]');
 
-// The text each id in the group's aria-describedby points at, in order: what a screen reader reads after the name.
+// The text each id in the element's aria-describedby points at, in order: what a screen reader reads after the name.
 // Runs of spaces count as one, as they do in a browser.
-function describedByTexts(wrapper: Awaited<ReturnType<typeof mountGroup>>) {
-    const ids = wrapper.find('fieldset').attributes('aria-describedby')?.split(' ') ?? [];
+function describedByTexts(wrapper: Pick<VueWrapper, 'find'>, element: DOMWrapper<Element>) {
+    const ids = element.attributes('aria-describedby')?.split(' ') ?? [];
     return ids.map((id) => wrapper.find(`[id="${id}"]`).text().replace(/\s+/g, ' '));
 }
 
@@ -91,33 +93,57 @@ describe('EsFormCheckboxGroup description', () => {
         expect(wrapper.find('fieldset').attributes('aria-describedby')).toBeUndefined();
     });
 
-    it('reads the message, then the error, announced as one, when the group is invalid', async () => {
+    it('reads the message with the group, and the error, announced as one, with each checkbox', async () => {
         const wrapper = await mountGroup(
             { state: false },
             { errorMessage: 'Please choose at least one.', message: 'You can change this later.' },
         );
 
-        expect(describedByTexts(wrapper)).toEqual([
-            'You can change this later.',
-            'Error: Please choose at least one.',
-        ]);
+        expect(describedByTexts(wrapper, wrapper.find('fieldset'))).toEqual(['You can change this later.']);
+        expect(checkboxes(wrapper).map((checkbox) => describedByTexts(wrapper, checkbox))).toEqual(
+            OPTIONS.map(() => ['Error: Please choose at least one.']),
+        );
+    });
+
+    it("reads the group's error after the message of a checkbox in the default slot, only while it shows", async () => {
+        const wrapper = await mountSuspended(
+            {
+                components: { EsFormCheckbox, EsFormCheckboxGroup },
+                props: { state: Boolean },
+                template: `
+                    <es-form-checkbox-group label="How should we keep in touch?" required :state="state">
+                        <div>
+                            <es-form-checkbox id="newsletter">
+                                Newsletter
+                                <template #message>Once a month.</template>
+                            </es-form-checkbox>
+                        </div>
+                    </es-form-checkbox-group>`,
+            },
+            { props: { state: false } },
+        );
+        const checkbox = wrapper.find('input');
+
+        expect(describedByTexts(wrapper, checkbox)).toEqual(['Once a month.', 'Error: This field is required.']);
+
+        await wrapper.setProps({ state: true });
+
+        expect(describedByTexts(wrapper, checkbox)).toEqual(['Once a month.']);
     });
 
     it('reads the default required message when the group is invalid and has no error message', async () => {
         const wrapper = await mountGroup({ required: true, state: false });
 
-        expect(describedByTexts(wrapper)).toEqual(['Error: This field is required.']);
+        expect(describedByTexts(wrapper, wrapper.find('input'))).toEqual(['Error: This field is required.']);
     });
 
     it('keeps the text a consumer linked, and reads it first', async () => {
-        const wrapper = await mountGroup({
-            id: 'upgrades',
-            'aria-describedby': 'page-note',
-            required: true,
-            state: false,
-        });
+        const wrapper = await mountGroup(
+            { id: 'upgrades', 'aria-describedby': 'page-note' },
+            { message: 'You can change this later.' },
+        );
 
-        expect(wrapper.find('fieldset').attributes('aria-describedby')).toBe('page-note upgrades-error');
+        expect(wrapper.find('fieldset').attributes('aria-describedby')).toBe('page-note upgrades-message');
     });
 });
 
