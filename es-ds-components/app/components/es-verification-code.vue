@@ -1,9 +1,4 @@
 <script setup lang="ts">
-// The fieldset binds $attrs itself, so that a consumer's aria-describedby joins the group's own instead of replacing it.
-defineOptions({
-    inheritAttrs: false,
-});
-
 interface Props {
     charCount?: number;
     disabled?: boolean;
@@ -125,7 +120,6 @@ function onPaste(event: ClipboardEvent) {
     }
 }
 
-const attrs = useAttrs();
 const slots = useSlots();
 
 const generatedId = useId();
@@ -135,12 +129,11 @@ const hasError = () => !!slots.errorMessage;
 const showsMessage = () => !!slots.message;
 const showsError = () => props.state === false && (hasError() || props.required);
 
-// The hint and error are read out with the group's name, after anything the consumer linked with its own
-// aria-describedby.
+// The hint and error are read out with the first box. Not every browser has VoiceOver read text that is only linked to
+// the group, and on every box they would be read again after each digit, as focus moves on.
 const describedBy = () =>
-    [attrs['aria-describedby'], showsMessage() && `${baseId.value}-message`, showsError() && `${baseId.value}-error`]
-        .filter(Boolean)
-        .join(' ') || undefined;
+    [showsMessage() && `${baseId.value}-message`, showsError() && `${baseId.value}-error`].filter(Boolean).join(' ') ||
+    undefined;
 
 // VoiceOver cuts off anything announced while it reads out the digit just typed, so the error is shown right away but
 // announced after a pause.
@@ -165,8 +158,6 @@ onBeforeUnmount(() => clearTimeout(announcementTimer));
     <fieldset
         :id="id"
         :aria-label="label ? undefined : 'Verification code'"
-        v-bind="$attrs"
-        :aria-describedby="describedBy()"
         class="es-verification-code"
         :class="{ 'is-invalid': state === false }">
         <legend
@@ -189,6 +180,7 @@ onBeforeUnmount(() => clearTimeout(announcementTimer));
                 v-for="index in charCount"
                 :id="`${baseId}-digit-${index}`"
                 :key="index"
+                :aria-describedby="index === 1 ? describedBy() : undefined"
                 :aria-label="`Digit ${index} of ${charCount}`"
                 :autocomplete="index === 1 ? 'one-time-code' : 'off'"
                 class="custom-otp-input form-control"

@@ -28,10 +28,10 @@ function paste(wrapper: Wrapper, text: string) {
     wrapper.find('input').element.dispatchEvent(event);
 }
 
-// The text each id in the group's aria-describedby points at, in order: what a screen reader reads after the name.
+// The text each id in the box's aria-describedby points at, in order: what a screen reader reads after its name.
 // Runs of spaces count as one, as they do in a browser.
-function describedByTexts(wrapper: Wrapper) {
-    const ids = wrapper.find('fieldset').attributes('aria-describedby')?.split(' ') ?? [];
+function describedByTexts(wrapper: Wrapper, box = 0) {
+    const ids = wrapper.findAll('input')[box]!.attributes('aria-describedby')?.split(' ') ?? [];
     return ids.map((id) => wrapper.find(`[id="${id}"]`).text().replace(/\s+/g, ' '));
 }
 
@@ -200,16 +200,26 @@ describe('EsVerificationCode description', () => {
     it('has none when there is no message or error', async () => {
         const wrapper = await mountCode();
 
-        expect(wrapper.find('fieldset').attributes('aria-describedby')).toBeUndefined();
+        expect(describedByTexts(wrapper)).toEqual([]);
     });
 
-    it('reads the message, then the error, announced as one, when the code is invalid', async () => {
+    it('keeps the text a consumer linked to the group', async () => {
+        const wrapper = await mountCode({ 'aria-describedby': 'page-note', required: true, state: false });
+
+        expect(wrapper.find('fieldset').attributes('aria-describedby')).toBe('page-note');
+    });
+
+    it('reads the message, then the error, announced as one, with the first box only', async () => {
         const wrapper = await mountCode(
-            { state: false },
+            { charCount: 3, state: false },
             { errorMessage: "That code didn't work.", message: 'It expires in 10 minutes.' },
         );
 
-        expect(describedByTexts(wrapper)).toEqual(['It expires in 10 minutes.', "Error: That code didn't work."]);
+        expect([0, 1, 2].map((box) => describedByTexts(wrapper, box))).toEqual([
+            ['It expires in 10 minutes.', "Error: That code didn't work."],
+            [],
+            [],
+        ]);
     });
 
     it('shows an error right away, and announces it once a screen reader has read the last digit', async () => {
