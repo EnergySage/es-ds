@@ -15,9 +15,37 @@ onMounted(async () => {
 });
 
 const propTableRows = [
-    ['v-model', 'String', 'n/a', 'Required. The v-model directive binds the input to a data property.'],
-    ['charCount', 'Number', '5', 'Specifies the length of the verification code input.'],
+    ['v-model', 'Array', 'n/a', 'Required. The digits entered so far, one per item.'],
+    [
+        'label',
+        'String',
+        'undefined',
+        'Optional. Tells people what to enter. Without one, screen readers hear "Verification code".',
+    ],
+    ['charCount', 'Number', '5', 'Optional. How many digits the code has.'],
+    ['id', 'String', 'generated', "Optional. The group's id."],
+    ['disabled', 'Boolean', 'false', 'Optional. Prevents the code from being changed.'],
+    [
+        'required',
+        'Boolean',
+        'false',
+        'Optional. Shows a red asterisk next to the label and makes a default error message available.',
+    ],
+    [
+        'state',
+        'Boolean | null',
+        'null',
+        'Optional. Specifies the validity of the code. Can be true (success), false (error), or null (default).',
+    ],
 ];
+
+// Name, Slot props, Description
+const slotTableRows = [
+    ['message', 'n/a', 'Helper text shown below the boxes.'],
+    ['errorMessage', 'n/a', "Error message shown below the boxes when 'state' is false."],
+];
+
+const wrongCode = ref(['1', '2', '3', '4', '5']);
 const code = ref<Array<string>>([]);
 const isSubmitInProgress = ref(false);
 
@@ -45,21 +73,14 @@ const randomCode = () => {
 <template>
     <div>
         <h1>Verification code</h1>
-        <p class="mb-500">
-            Uses
-            <a
-                href="https://v3.primevue.org/inputotp/"
-                target="_blank">
-                PrimeVue InputOtp
-            </a>
-        </p>
-        <es-row class="justify-content-center my-500">
-            <es-verification-code
-                v-model="code"
-                :char-count="charCount"
-                :disabled="isSubmitInProgress" />
-        </es-row>
-        <es-row class="m-200 align-items-center">
+        <p class="mb-500">Lets someone type or paste a code they were sent, with one box for each digit.</p>
+        <h2>Basic example</h2>
+        <es-verification-code
+            v-model="code"
+            label="Enter the code we texted you"
+            :char-count="charCount"
+            :disabled="isSubmitInProgress" />
+        <es-row class="my-200 align-items-center">
             <es-col
                 class="text-nowrap mb-100 mb-lg-0"
                 cols="12"
@@ -98,9 +119,30 @@ const randomCode = () => {
             </es-col>
         </es-row>
 
+        <div class="my-500">
+            <h2>Error state</h2>
+            <p>Check the code once all the digits are in. Here, every full code is wrong.</p>
+            <es-verification-code
+                v-model="wrongCode"
+                label="Enter the code we texted you"
+                required
+                :char-count="charCount"
+                :state="wrongCode.length === charCount ? false : null">
+                <template #errorMessage> That code didn't match. Please check it and try again. </template>
+            </es-verification-code>
+        </div>
+
         <div class="mb-500">
             <h2>EsVerificationCode props</h2>
             <ds-prop-table :rows="propTableRows" />
+        </div>
+
+        <div class="mb-500">
+            <h2>EsVerificationCode slots</h2>
+            <ds-prop-table
+                :columns="['Name', 'Slot props', 'Description']"
+                :rows="slotTableRows"
+                :widths="{ md: ['3', '3', '6'] }" />
         </div>
 
         <ds-doc-source

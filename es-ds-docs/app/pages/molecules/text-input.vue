@@ -37,7 +37,12 @@ const propTableRows = [
         'null',
         'Specifies the validity of the input. Can be true (success), false (error), or null (default).',
     ],
-    ['phone-mask-value', 'String', "'(###) ###-####'", 'The mask value for the phone number input.'],
+    [
+        'phone-mask-value',
+        'String',
+        "'(###) ###-####'",
+        'The mask for a maskedTel input. The default also drops a leading +1 from a full US number.',
+    ],
     ['type', 'String', "'text'", 'The type of input. Can be text, number, email, password, tel, or maskedTel.'],
 ];
 </script>
@@ -79,7 +84,8 @@ const propTableRows = [
                     xxl="4">
                     <es-form-input
                         id="basicExample"
-                        v-model="form.firstName">
+                        v-model="form.firstName"
+                        autocomplete="given-name">
                         <template #label> First name </template>
                     </es-form-input>
                 </es-col>
@@ -96,6 +102,7 @@ const propTableRows = [
                     <es-form-input
                         id="requiredExample"
                         v-model="form.firstName"
+                        autocomplete="given-name"
                         required>
                         <template #label> First name </template>
                     </es-form-input>
@@ -113,6 +120,7 @@ const propTableRows = [
                     <es-form-input
                         id="contextAboveExample"
                         v-model="form.password"
+                        autocomplete="new-password"
                         type="password">
                         <template #extraContext> Your password should be hard to guess. </template>
                         <template #label> Password </template>
@@ -131,6 +139,7 @@ const propTableRows = [
                     <es-form-input
                         id="contextBelowExample"
                         v-model="form.password"
+                        autocomplete="new-password"
                         type="password">
                         <template #message> Your password should be hard to guess. </template>
                         <template #label> Password </template>
@@ -149,6 +158,7 @@ const propTableRows = [
                     <es-form-input
                         id="errorExample"
                         v-model="form.emailWrong"
+                        autocomplete="email"
                         :state="false">
                         <template #label> Email address </template>
                         <template #errorMessage> Please enter a valid email address. </template>
@@ -167,6 +177,7 @@ const propTableRows = [
                     <es-form-input
                         id="errorMessageExample"
                         v-model="form.emailWrong"
+                        autocomplete="email"
                         :state="false">
                         <template #label> Email address </template>
                         <template #message> We'll send your quotes here. </template>
@@ -186,6 +197,7 @@ const propTableRows = [
                     <es-form-input
                         id="successExample"
                         v-model="form.emailCorrect"
+                        autocomplete="email"
                         :state="true">
                         <template #label> Email address </template>
                         <template #errorMessage> Please enter a valid email address. </template>
@@ -204,6 +216,7 @@ const propTableRows = [
                     <es-form-input
                         id="successMessageExample"
                         v-model="form.emailCorrect"
+                        autocomplete="email"
                         :state="true">
                         <template #label> Email address </template>
                         <template #errorMessage> Please enter a valid email address. </template>
@@ -223,6 +236,7 @@ const propTableRows = [
                     <es-form-input
                         id="disabledExample"
                         v-model="form.emailCorrect"
+                        autocomplete="email"
                         disabled>
                         <template #label> Email address </template>
                         <template #errorMessage> Please enter a valid email address. </template>
@@ -241,6 +255,7 @@ const propTableRows = [
                     <es-form-input
                         id="placeholderExample"
                         v-model="form.phoneNumber"
+                        autocomplete="tel"
                         placeholder="(999) 999-9999">
                         <template #label> Phone number </template>
                     </es-form-input>
@@ -262,6 +277,7 @@ const propTableRows = [
                     <es-form-input
                         id="maskedExample"
                         v-model="form.maskedPhoneNumber"
+                        autocomplete="tel"
                         type="maskedTel"
                         placeholder="(999) 999-9999">
                         <template #label> Phone number </template>

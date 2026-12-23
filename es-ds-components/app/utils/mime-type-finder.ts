@@ -37,8 +37,6 @@ const mimeTypesAndHexes = [
     },
 ];
 
-export const mimeTypes = mimeTypesAndHexes.map(({ mime }) => mime);
-
 export function getHumanReadableTypeFromMime(mimeType: any) {
     return mimeTypesAndHexes.find((mimeTypeAndHex) => mimeTypeAndHex.mime === mimeType)?.humanReadable;
 }

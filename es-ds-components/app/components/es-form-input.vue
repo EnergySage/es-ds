@@ -60,6 +60,18 @@ const props = defineProps({
 const attrs = useAttrs();
 const slots = useSlots();
 
+// Autofill and pasted numbers can start with the country code, which would push the last digit out of a 10-digit mask.
+// Only an 11th digit shows that a leading 1 is one, because what is left of a half-deleted number can start with 1 too.
+const dropUsCountryCode = (value: string) => {
+    const digits = value.replace(/\D/g, '');
+    return digits.length > 10 && digits.startsWith('1') ? digits.slice(1) : value;
+};
+
+const phoneMask = () => ({
+    mask: props.phoneMaskValue,
+    preProcess: props.phoneMaskValue === '(###) ###-####' ? dropUsCountryCode : undefined,
+});
+
 const hasSuccess = () => !!slots.successMessage;
 const hasMessage = () => !!slots.message;
 const hasError = () => !!slots.errorMessage;
@@ -119,7 +131,7 @@ const describedBy = () =>
             <input-text
                 :id="id"
                 v-bind="{ ...$attrs, class: undefined }"
-                v-maska:mask="type === 'maskedTel' ? phoneMaskValue : ''"
+                v-maska="type === 'maskedTel' ? phoneMask() : ''"
                 :aria-describedby="describedBy()"
                 :aria-required="required || undefined"
                 class="es-form-input form-control w-100"
@@ -129,7 +141,7 @@ const describedBy = () =>
                 }"
                 :disabled="disabled"
                 :invalid="state === false"
-                :type="type" />
+                :type="type === 'maskedTel' ? 'tel' : type" />
             <small
                 v-if="showsMessage()"
                 :id="`${id}-message`"

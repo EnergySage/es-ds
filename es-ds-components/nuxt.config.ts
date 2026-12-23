@@ -79,7 +79,6 @@ export default defineNuxtConfig({
                 'primevue/dropdown',
                 'primevue/focustrap',
                 'primevue/inputmask',
-                'primevue/inputotp',
                 'primevue/inputtext',
                 'primevue/overlaypanel',
                 'primevue/paginator',

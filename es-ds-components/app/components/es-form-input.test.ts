@@ -156,3 +156,34 @@ describe('EsFormInput validation state', () => {
         expect(onBlur).toHaveBeenCalledOnce();
     });
 });
+
+describe('EsFormInput masked phone', () => {
+    it('is a phone field, so phones show their number pad', async () => {
+        const wrapper = await mountInput({ type: 'maskedTel' });
+
+        expect(wrapper.find('input').attributes('type')).toBe('tel');
+    });
+
+    async function enter(value: string, props: Record<string, unknown> = {}) {
+        const onModelUpdate = vi.fn();
+        const wrapper = await mountInput({ 'onUpdate:modelValue': onModelUpdate, type: 'maskedTel', ...props });
+        await wrapper.find('input').setValue(value);
+        return { model: onModelUpdate.mock.lastCall?.[0], shown: wrapper.find('input').element.value };
+    }
+
+    it.each(['6175551234', '16175551234', '+16175551234', '+1 (617) 555-1234'])(
+        'keeps every digit of the number when %j is filled in',
+        async (value) => {
+            expect(await enter(value)).toEqual({ model: '(617) 555-1234', shown: '(617) 555-1234' });
+        },
+    );
+
+    it('keeps a leading 1 while the number is incomplete', async () => {
+        expect((await enter('1')).shown).toBe('(1');
+        expect((await enter(') 123-4567')).shown).toBe('(123) 456-7');
+    });
+
+    it("keeps a leading 1 in a consumer's own format", async () => {
+        expect((await enter('12345678901', { phoneMaskValue: '# ### ### ####' })).shown).toBe('1 234 567 8901');
+    });
+});
