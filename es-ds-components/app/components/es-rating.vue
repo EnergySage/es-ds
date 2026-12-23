@@ -57,9 +57,11 @@ watch(model, () => {
 // PrimeVue focuses the clicked star from script, which browsers can treat as keyboard focus,
 // so this keeps the focus outline from staying on after a click
 const isPointerFocus = ref(false);
-const onClickCapture = (event: MouseEvent) => {
-    // changing a radio button with the keyboard also fires a click, with a detail of 0
-    isPointerFocus.value = event.detail > 0;
+const onClick = (event: MouseEvent) => {
+    // a click beside the stars focuses nothing, and changing a radio button with the keyboard also fires a click, with
+    // a detail of 0
+    const hasFocus = (event.currentTarget as Element).contains(document.activeElement);
+    isPointerFocus.value = hasFocus && event.detail > 0;
 };
 const onFocusOut = (event: FocusEvent) => {
     if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) {
@@ -97,7 +99,7 @@ const onFocusOut = (event: FocusEvent) => {
     <div
         v-else
         :class="{ 'rating-pointer-focus': isPointerFocus }"
-        @click.capture="onClickCapture"
+        @click="onClick"
         @focusout="onFocusOut"
         @keydown="isPointerFocus = false">
         <rating

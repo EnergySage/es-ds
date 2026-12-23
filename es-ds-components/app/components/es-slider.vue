@@ -77,7 +77,8 @@ const model = defineModel<number | number[]>();
 model.value = props.startingValue !== null ? props.startingValue : model.value;
 
 // PrimeVue focuses the handle from script when a drag starts, which browsers can treat as keyboard focus,
-// so this keeps the focus halo from staying on after a drag
+// so this keeps the focus halo from staying on after a drag. Only pressing the handle sets it, because a click on the
+// bar or labels focuses nothing, and would hide the halo from someone who then tabs to the handle.
 const isPointerFocus = ref(false);
 </script>
 
@@ -86,8 +87,7 @@ const isPointerFocus = ref(false);
         class="es-slider"
         :class="{ 'es-slider--disabled': props.disabled, 'es-slider--pointer-focus': isPointerFocus }"
         @focusout="isPointerFocus = false"
-        @keydown="isPointerFocus = false"
-        @pointerdown="isPointerFocus = true">
+        @keydown="isPointerFocus = false">
         <slider
             v-model="model"
             v-bind="$attrs"
@@ -107,6 +107,7 @@ const isPointerFocus = ref(false);
                 },
                 handle: {
                     class: 'es-slider-handle',
+                    onPointerdown: () => (isPointerFocus = true),
                 },
             }" />
         <!--
