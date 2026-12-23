@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import InputOtp from 'primevue/inputotp';
-
 // The fieldset binds $attrs itself, so that a consumer's aria-describedby joins the group's own instead of replacing it.
 defineOptions({
     inheritAttrs: false,
@@ -29,69 +27,101 @@ const emit = defineEmits(['blur', 'change', 'focus']);
 // one digit per item
 const model = defineModel<Array<string>>();
 
-// What PrimeVue shows, one character per box.
-const shownCode = ref('');
+// One item per box, empty for an empty box. The v-model only has the digits, so a gap in the middle is kept here.
+const boxes = ref<Array<string | undefined>>([]);
+
+const toDigits = (text: string) => text.replace(/\D/g, '').slice(0, props.charCount).split('');
+
 watch(
-    model,
-    (digits) => {
-        shownCode.value = digits?.join('') ?? '';
+    // spread, because an app may reset its code to an empty string
+    () => [...(model.value ?? [])].join(''),
+    (code) => {
+        if (code !== boxes.value.join('')) {
+            boxes.value = code.split('');
+        }
     },
     { immediate: true },
 );
 
-const onlyDigits = (text: string) => text.replace(/\D/g, '').slice(0, props.charCount);
-
-async function updateCode(typed: string) {
-    const digits = onlyDigits(typed);
-
-    // A phone's autofill puts the whole code in the first box. PrimeVue only spreads the digits over the boxes when its
-    // value changes, so it gets what it reported first, and the cleaned-up code after that.
-    if (digits !== typed) {
-        shownCode.value = typed;
-        await nextTick();
-        shownCode.value = digits;
-    }
-
-    model.value = digits.split('');
+function updateBoxes(event: Event, newBoxes: Array<string | undefined>) {
+    boxes.value = newBoxes;
+    const digits = newBoxes.filter((digit) => !!digit) as string[];
+    model.value = digits;
+    emit('change', { originalEvent: event, value: digits.join('') });
 }
 
-// PrimeVue cancels every key it doesn't use, including Tab and Enter, which would trap keyboard users in the boxes. It
-// only gets the keys it moves between boxes with, and onBeforeInput keeps everything but digits out.
-const PRIMEVUE_KEYS = ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'Backspace'];
+const updateBox = (event: Event, position: number, digit: string) =>
+    updateBoxes(
+        event,
+        Array.from({ length: props.charCount }, (_, index) => (index === position ? digit : boxes.value[index])),
+    );
 
-// PrimeVue's types say `events` is a function, but it is the listeners themselves.
-function boxListeners(events: unknown) {
-    const { blur, focus, input, keydown } = events as Record<string, (event: Event) => void>;
-    return {
-        blur,
-        focus,
-        input,
-        keydown: (event: KeyboardEvent) => {
-            if (PRIMEVUE_KEYS.includes(event.code)) {
-                keydown?.(event);
-            }
-        },
-    };
+// Focusing a box selects its digit, so that typing replaces it.
+const focusBox = (box: Element | null) => (box as HTMLInputElement | null)?.focus();
+
+function onFocus(event: FocusEvent) {
+    (event.target as HTMLInputElement).select();
+    emit('focus', event);
 }
 
 function onBeforeInput(event: Event) {
     const { data, target } = event as InputEvent;
     const box = target as HTMLInputElement;
-    const isFull = shownCode.value.length >= props.charCount;
     const replacesDigit = box.selectionStart !== box.selectionEnd;
 
-    if (data && (/\D/.test(data) || (isFull && !replacesDigit))) {
+    if (data && (/\D/.test(data) || (box.value && !replacesDigit))) {
         event.preventDefault();
+    }
+}
+
+function onInput(event: Event, position: number) {
+    const box = event.target as HTMLInputElement;
+    const digits = toDigits(box.value);
+
+    // a phone's autofill puts the whole code in the first box
+    if (digits.length > 1) {
+        updateBoxes(event, digits);
+    } else {
+        updateBox(event, position, digits[0] ?? '');
+    }
+
+    // Vue leaves the box alone when its digit is the same as before
+    box.value = boxes.value[position] ?? '';
+
+    if (digits.length === 1) {
+        focusBox(box.nextElementSibling);
+    }
+}
+
+function onKeydown(event: KeyboardEvent, position: number) {
+    if (event.ctrlKey || event.metaKey) {
+        return;
+    }
+
+    const box = event.target as HTMLInputElement;
+
+    if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        focusBox(box.previousElementSibling);
+    } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        focusBox(box.nextElementSibling);
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        // these would only unselect the digit
+        event.preventDefault();
+    } else if (event.key === 'Backspace' && !box.value && position > 0) {
+        event.preventDefault();
+        updateBox(event, position - 1, '');
+        focusBox(box.previousElementSibling);
     }
 }
 
 // Codes are often copied with spaces or dashes in them.
 function onPaste(event: ClipboardEvent) {
     event.preventDefault();
-    const digits = onlyDigits(event.clipboardData?.getData('text') ?? '');
-    if (digits) {
-        updateCode(digits);
-        emit('change', { originalEvent: event, value: digits });
+    const digits = toDigits(event.clipboardData?.getData('text') ?? '');
+    if (digits.length) {
+        updateBoxes(event, digits);
     }
 }
 
@@ -111,6 +141,24 @@ const describedBy = () =>
     [attrs['aria-describedby'], showsMessage() && `${baseId.value}-message`, showsError() && `${baseId.value}-error`]
         .filter(Boolean)
         .join(' ') || undefined;
+
+// VoiceOver cuts off anything announced while it reads out the digit just typed, so the error is shown right away but
+// announced after a pause.
+const ANNOUNCEMENT_DELAY_MS = 1000;
+const errorElement = ref<HTMLElement | null>(null);
+const announcement = ref('');
+let announcementTimer: ReturnType<typeof setTimeout> | undefined;
+watch(
+    () => props.state,
+    () => {
+        clearTimeout(announcementTimer);
+        announcement.value = '';
+        announcementTimer = setTimeout(() => {
+            announcement.value = errorElement.value?.textContent ?? '';
+        }, ANNOUNCEMENT_DELAY_MS);
+    },
+);
+onBeforeUnmount(() => clearTimeout(announcementTimer));
 </script>
 
 <template>
@@ -135,32 +183,28 @@ const describedBy = () =>
                 ><span class="sr-only"> (required)</span></template
             >
         </legend>
-        <input-otp
-            :model-value="shownCode"
-            class="custom-otp"
-            :length="charCount"
-            @blur="emit('blur', $event)"
-            @change="emit('change', $event)"
-            @focus="emit('focus', $event)"
-            @update:model-value="(value: any) => updateCode(value)">
-            <template #default="{ attrs: boxAttrs, events, index }">
-                <!-- the first box has no maxlength, so that autofill can put the whole code in it -->
-                <input
-                    :id="`${baseId}-digit-${index}`"
-                    :aria-label="`Digit ${index} of ${charCount}`"
-                    :autocomplete="index === 1 ? 'one-time-code' : 'off'"
-                    class="custom-otp-input form-control"
-                    :disabled="disabled"
-                    inputmode="numeric"
-                    :maxlength="index === 1 ? undefined : 1"
-                    type="text"
-                    v-bind="boxAttrs"
-                    @beforeinput="onBeforeInput"
-                    @click="($event.target as HTMLInputElement).select()"
-                    @paste="onPaste"
-                    v-on="boxListeners(events)" />
-            </template>
-        </input-otp>
+        <div class="custom-otp">
+            <!-- the first box has no maxlength, so that autofill can put the whole code in it -->
+            <input
+                v-for="index in charCount"
+                :id="`${baseId}-digit-${index}`"
+                :key="index"
+                :aria-label="`Digit ${index} of ${charCount}`"
+                :autocomplete="index === 1 ? 'one-time-code' : 'off'"
+                class="custom-otp-input form-control"
+                :disabled="disabled"
+                inputmode="numeric"
+                :maxlength="index === 1 ? undefined : 1"
+                type="text"
+                :value="boxes[index - 1] ?? ''"
+                @beforeinput="onBeforeInput"
+                @blur="emit('blur', $event)"
+                @click="($event.target as HTMLInputElement).select()"
+                @focus="onFocus"
+                @input="onInput($event, index - 1)"
+                @keydown="onKeydown($event, index - 1)"
+                @paste="onPaste" />
+        </div>
         <small
             v-if="showsMessage()"
             :id="`${baseId}-message`"
@@ -170,6 +214,7 @@ const describedBy = () =>
         <small
             v-if="showsError()"
             :id="`${baseId}-error`"
+            ref="errorElement"
             class="d-block text-danger"
             :class="{ 'mt-50': !showsMessage() }">
             <!-- a plain group doesn't support aria-invalid, so the message itself says it's an error -->
@@ -179,6 +224,12 @@ const describedBy = () =>
                 name="errorMessage" />
             <template v-else> This field is required. </template>
         </small>
+        <!-- always rendered, because screen readers only announce changes inside a live region that is already there -->
+        <div
+            aria-live="polite"
+            class="sr-only">
+            {{ announcement }}
+        </div>
     </fieldset>
 </template>
 

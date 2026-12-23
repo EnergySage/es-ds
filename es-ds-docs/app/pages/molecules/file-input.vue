@@ -45,7 +45,7 @@ const propTableRows = [
     [
         'state',
         'Boolean | null',
-        'undefined',
+        'null',
         'Specifies the validity of the input. Can be true (success), false (error), or null (not checked yet).',
     ],
 ];

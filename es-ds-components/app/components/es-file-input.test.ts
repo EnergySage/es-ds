@@ -122,4 +122,14 @@ describe('EsFileInput file errors', () => {
         expect(wrapper.find('[aria-live="polite"]').element).toBe(liveRegion.element);
         expect(liveRegion.text()).toContain('receipt.png is too big.');
     });
+
+    it('keeps the same button when an error appears, so keyboard users keep their place', async () => {
+        const wrapper = await mountFileInput({ state: undefined }, { errorMessage: 'receipt.png is too big.' });
+        const button = wrapper.find('button').element;
+
+        await wrapper.setProps({ state: false });
+
+        expect(wrapper.find('button').element).toBe(button);
+        expect(wrapper.text()).toContain('receipt.png is too big.');
+    });
 });

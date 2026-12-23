@@ -1,13 +1,11 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import EsVerificationCode from './es-verification-code.vue';
 
-// The nuxt-primevue module doesn't load in the test environment, so PrimeVue's InputOtp gets its config here.
 function mountCode(props: Record<string, unknown> = {}, slots: Record<string, string> = {}) {
     return mountSuspended(EsVerificationCode, {
         props,
         slots,
-        global: { mocks: { $primevue: { config: { unstyled: true } } } },
     });
 }
 
@@ -36,6 +34,10 @@ function describedByTexts(wrapper: Wrapper) {
     const ids = wrapper.find('fieldset').attributes('aria-describedby')?.split(' ') ?? [];
     return ids.map((id) => wrapper.find(`[id="${id}"]`).text().replace(/\s+/g, ' '));
 }
+
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 describe('EsVerificationCode keyboard', () => {
     it.each(['Tab', 'Enter', 'Delete', 'Escape'])(
@@ -71,6 +73,44 @@ describe('EsVerificationCode v-model', () => {
         await wrapper.findAll('input')[1]!.setValue('2');
 
         expect(lastUpdate(wrapper)).toEqual(['4', '2']);
+    });
+
+    it('corrects a digit in the middle without moving the others', async () => {
+        const wrapper = await mountCode({ modelValue: ['1', '2', '3', '4', '5'] });
+        const third = wrapper.findAll('input')[2]!;
+
+        await third.setValue('');
+        expect(shownDigits(wrapper)).toEqual(['1', '2', '', '4', '5']);
+        expect(lastUpdate(wrapper)).toEqual(['1', '2', '4', '5']);
+
+        await third.setValue('9');
+        expect(shownDigits(wrapper)).toEqual(['1', '2', '9', '4', '5']);
+        expect(lastUpdate(wrapper)).toEqual(['1', '2', '9', '4', '5']);
+    });
+
+    it('keeps the gap when the consumer passes the remaining digits back', async () => {
+        const wrapper = await mountCode({ modelValue: ['1', '2', '3', '4', '5'] });
+
+        await wrapper.findAll('input')[2]!.setValue('');
+        await wrapper.setProps({ modelValue: ['1', '2', '4', '5'] });
+
+        expect(shownDigits(wrapper)).toEqual(['1', '2', '', '4', '5']);
+    });
+
+    it('deletes backwards through the boxes, one digit for each Backspace', async () => {
+        const wrapper = await mountCode({ modelValue: ['1', '2', '3', '4'] });
+
+        await wrapper.findAll('input')[4]!.trigger('keydown', { key: 'Backspace' });
+
+        expect(lastUpdate(wrapper)).toEqual(['1', '2', '3']);
+    });
+
+    it.each([[[]], [''], [undefined]])('empties the boxes when the code is reset to %j', async (empty) => {
+        const wrapper = await mountCode({ modelValue: ['1', '2', '3', '4', '5'] });
+
+        await wrapper.setProps({ modelValue: empty as string[] | undefined });
+
+        expect(shownDigits(wrapper)).toEqual(['', '', '', '', '']);
     });
 
     it('spreads a code that autofill puts in the first box over all of them', async () => {
@@ -135,13 +175,10 @@ describe('EsVerificationCode names', () => {
     });
 
     it('has its own ids, so two on a page do not clash', async () => {
-        const wrapper = await mountSuspended(
-            {
-                components: { EsVerificationCode },
-                template: '<div><es-verification-code id="first" /><es-verification-code id="second" /></div>',
-            },
-            { global: { mocks: { $primevue: { config: { unstyled: true } } } } },
-        );
+        const wrapper = await mountSuspended({
+            components: { EsVerificationCode },
+            template: '<div><es-verification-code id="first" /><es-verification-code id="second" /></div>',
+        });
         const ids = wrapper.findAll('input').map((input) => input.attributes('id'));
 
         expect(ids).toHaveLength(10);
@@ -173,6 +210,31 @@ describe('EsVerificationCode description', () => {
         );
 
         expect(describedByTexts(wrapper)).toEqual(['It expires in 10 minutes.', "Error: That code didn't work."]);
+    });
+
+    it('shows an error right away, and announces it once a screen reader has read the last digit', async () => {
+        const wrapper = await mountCode({}, { errorMessage: "That code didn't work." });
+        const liveRegion = wrapper.find('[aria-live="polite"]');
+        vi.useFakeTimers();
+
+        await wrapper.setProps({ state: false });
+        expect(describedByTexts(wrapper)).toEqual(["Error: That code didn't work."]);
+        expect(liveRegion.text()).toBe('');
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(liveRegion.text()).toContain("That code didn't work.");
+    });
+
+    it("doesn't announce an error that is gone before its turn comes", async () => {
+        const wrapper = await mountCode({}, { errorMessage: "That code didn't work." });
+        vi.useFakeTimers();
+
+        await wrapper.setProps({ state: false });
+        await vi.advanceTimersByTimeAsync(500);
+        await wrapper.setProps({ state: null });
+        await vi.advanceTimersByTimeAsync(2000);
+
+        expect(wrapper.find('[aria-live="polite"]').text()).toBe('');
     });
 
     it('shows the default required message only when the code is invalid', async () => {

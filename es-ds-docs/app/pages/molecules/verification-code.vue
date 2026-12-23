@@ -73,14 +73,7 @@ const randomCode = () => {
 <template>
     <div>
         <h1>Verification code</h1>
-        <p class="mb-500">
-            Uses
-            <a
-                href="https://v3.primevue.org/inputotp/"
-                target="_blank">
-                PrimeVue InputOtp
-            </a>
-        </p>
+        <p class="mb-500">Lets someone type or paste a code they were sent, with one box for each digit.</p>
         <h2>Basic example</h2>
         <es-verification-code
             v-model="code"
@@ -128,11 +121,13 @@ const randomCode = () => {
 
         <div class="my-500">
             <h2>Error state</h2>
+            <p>Check the code once all the digits are in. Here, every full code is wrong.</p>
             <es-verification-code
                 v-model="wrongCode"
                 label="Enter the code we texted you"
                 required
-                :state="false">
+                :char-count="charCount"
+                :state="wrongCode.length === charCount ? false : null">
                 <template #errorMessage> That code didn't match. Please check it and try again. </template>
             </es-verification-code>
         </div>

@@ -29,8 +29,7 @@ const props = withDefaults(defineProps<Props>(), {
     maxFileSizeMb: 25,
     multiple: true,
     required: false,
-    // undefined means it wasn't passed, which isField relies on
-    state: undefined,
+    state: null,
     uploadUrls: () => [],
 });
 
@@ -53,8 +52,12 @@ const slots = useSlots();
 const generatedId = useId();
 const baseId = computed(() => (attrs.id as string | undefined) || generatedId);
 
+// Whether the consumer passes state at all, even as undefined, so that a change of its value never swaps the elements
+// around the button that has focus.
+const usesState = 'state' in (getCurrentInstance()?.vnode.props ?? {});
+
 // Without any of these props the box is the root element, because consumers size it through a class on the component.
-const isField = computed(() => !!props.label || props.required || props.state !== undefined);
+const isField = computed(() => !!props.label || props.required || usesState);
 
 const hasError = () => !!slots.errorMessage;
 const showsError = () => props.state === false && (hasError() || props.required);
@@ -343,7 +346,7 @@ defineExpose({
             <small
                 v-if="showsError()"
                 :id="`${baseId}-error`"
-                class="d-block mt-50 text-danger">
+                class="d-block mt-50 text-break text-danger">
                 <!-- a plain group doesn't support aria-invalid, so the message itself says it's an error -->
                 <span class="sr-only">Error: </span>
                 <slot
