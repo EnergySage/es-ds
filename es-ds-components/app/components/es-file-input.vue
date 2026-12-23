@@ -1,67 +1,41 @@
 <script setup lang="ts">
-type UploadInfo = {
+interface UploadInfo {
     name: string;
     uploadUrl: string;
     additionalFields?: object;
-};
+}
 
-const props = defineProps({
-    /**
-     * An array of Objects with the following shape:
-     * {
-     *    name: String,
-     *    uploadUrl: String,
-     *    additionalFields: Object,
-     * }
-     */
-    uploadUrls: {
-        type: Array<UploadInfo>,
-        default: () => [],
-    },
-    /**
-     * The file types that are allowed to be uploaded. This is a list of MIME types as strings. If the array is
-     * empty, all file types are allowed. A list of acceptable MIME types can be found here in the template column:
-     * https://www.iana.org/assignments/media-types/media-types.xhtml
-     */
-    fileTypes: {
-        type: Array,
-        default: () => [],
-        required: true,
-        validator(fileTypes: any[]) {
-            return fileTypes.every((fileType) => mimeTypes.includes(fileType));
-        },
-    },
-    /**
-     * The maximum file size in MB. This is per file, not the total size of all files.
-     */
-    maxFileSizeMb: {
-        type: Number,
-        default: 25,
-        required: false,
-    },
-    /**
-     * When true, the component will be shorter vertically. This is achieved by giving the parent div
-     * flex-direction: row instead of the default flex-direction: column.
-     */
-    collapsed: {
-        type: Boolean,
-        default: false,
-        required: false,
-    },
-    /**
-     * When true, allows multiple file selection. When false, restricts to single file selection.
-     * Defaults to true to maintain backward compatibility.
-     */
-    multiple: {
-        type: Boolean,
-        default: true,
-        required: false,
-    },
+interface Props {
+    // puts the icon, title and button in one row on medium screens and up
+    compact?: boolean;
+    // MIME types, limited to the ones in mime-type-finder.ts. an empty list accepts all of those
+    fileTypes?: string[];
+    // shown above the box, and read out as the name of the group
+    label?: string;
+    // per file
+    maxFileSizeMb?: number;
+    multiple?: boolean;
+    // shows "This field is required." when state is false and there is no errorMessage
+    required?: boolean;
+    // false shows the errorMessage; null and true don't
+    state?: boolean | null;
+    uploadUrls?: UploadInfo[];
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    compact: false,
+    fileTypes: () => [],
+    label: undefined,
+    maxFileSizeMb: 25,
+    multiple: true,
+    required: false,
+    // undefined means it wasn't passed, which isField relies on
+    state: undefined,
+    uploadUrls: () => [],
 });
 
 let currentFiles: Array<File> = [];
-const active = ref(false);
-const fileInput = ref(null);
+const box = ref<{ clear: () => void; openFilePicker: () => void } | null>(null);
 const emit = defineEmits([
     'fileSizeError',
     'fileTypeError',
@@ -72,6 +46,41 @@ const emit = defineEmits([
     'uploadFailure',
     'uploadSuccess',
 ]);
+
+const attrs = useAttrs();
+const slots = useSlots();
+
+const generatedId = useId();
+const baseId = computed(() => (attrs.id as string | undefined) || generatedId);
+
+// Without any of these props the box is the root element, because consumers size it through a class on the component.
+const isField = computed(() => !!props.label || props.required || props.state !== undefined);
+
+const hasError = () => !!slots.errorMessage;
+const showsError = () => props.state === false && (hasError() || props.required);
+
+// The help text, error and privacy text are read out with the button, because the box around it can't be focused.
+const describedBy = () =>
+    [
+        slots.helpText && `${baseId.value}-help`,
+        showsError() && `${baseId.value}-error`,
+        slots.privacyText && `${baseId.value}-privacy`,
+    ]
+        .filter(Boolean)
+        .join(' ') || undefined;
+
+const boxProps = () => ({
+    accept: props.fileTypes.join(', '),
+    compact: props.compact,
+    describedBy: describedBy(),
+    helpId: `${baseId.value}-help`,
+    invalid: props.state === false,
+    multiple: props.multiple,
+    named: !props.label,
+    privacyId: `${baseId.value}-privacy`,
+    titleId: `${baseId.value}-title`,
+});
+const boxSlots = () => ['cta', 'buttonText', 'helpText', 'privacyText'].filter((name) => slots[name]);
 
 const filterLargeFiles = (files: Array<File>) => {
     // Takes an array of files, and filters out any files that exceed the maxFileSizeMb prop. Emits a
@@ -268,7 +277,6 @@ const onDrop = (event: any) => {
     // The user has dropped files onto the component. We have to apply the same logic as if they had
     // selected the files from the file picker which limits the file types to the ones specified in the
     // fileTypes prop.
-    active.value = false;
 
     // Use DataTransferItemList interface to access the file(s)
     const dataTransfersAsFiles = [...event.dataTransfer.items]
@@ -284,19 +292,9 @@ const onDrop = (event: any) => {
     verifyFiles(dataTransfersAsFiles);
 };
 
-const clear = () => {
-    if (fileInput.value) {
-        // @ts-ignore
-        fileInput.value.value = null;
-    }
-};
+const clear = () => box.value?.clear();
 
-const openFilePicker = () => {
-    if (fileInput.value) {
-        // @ts-expect-error not sure
-        fileInput.value.click();
-    }
-};
+const openFilePicker = () => box.value?.openFilePicker();
 
 // expose to parent components so alternate buttons can be used to open file modal
 // https://vuejs.org/api/sfc-script-setup.html#defineexpose
@@ -308,63 +306,64 @@ defineExpose({
 
 <template>
     <div
-        role="presentation"
-        class="es-file-upload align-items-center rounded-sm d-flex flex-column justify-content-center p-150"
-        :class="{ active: active }"
-        @dragenter.stop.prevent="active = true"
-        @dragover.stop.prevent="active = true"
-        @dragleave.stop.prevent="active = false"
-        @dragend.stop.prevent="onDrop"
-        @drop.stop.prevent="onDrop"
-        @click.self="openFilePicker"
-        @keydown.enter.prevent="openFilePicker"
-        @keydown.space.prevent="openFilePicker">
+        v-if="isField"
+        :aria-labelledby="label ? `${baseId}-label` : undefined"
+        :role="label ? 'group' : undefined">
+        <p
+            v-if="label"
+            :id="`${baseId}-label`"
+            class="mb-50">
+            <!-- a plain group doesn't support aria-required, so its name says "required" in place of the asterisk. the
+                 asterisk's non-breaking space keeps it on the same line as the label's last word -->
+            {{ label
+            }}<template v-if="required"
+                ><span
+                    aria-hidden="true"
+                    class="text-danger"
+                    >&nbsp;*</span
+                ><span class="sr-only"> (required)</span></template
+            >
+        </p>
+        <es-file-input-box
+            ref="box"
+            v-bind="boxProps()"
+            @change="onFileChanged"
+            @drop="onDrop">
+            <template
+                v-for="name in boxSlots()"
+                :key="name"
+                #[name]>
+                <slot :name="name" />
+            </template>
+        </es-file-input-box>
+        <!-- always rendered, because screen readers only announce changes inside a live region that is already there -->
         <div
-            class="d-flex justify-content-center flex-column"
-            :class="{ 'flex-md-row': collapsed }">
-            <div class="align-self-center">
-                <icon-upload
-                    class="d-none d-md-inline-block"
-                    :class="{ 'mb-200': collapsed }"
-                    height="32px"
-                    width="32px" />
-                <icon-upload
-                    class="d-md-none"
-                    height="24px"
-                    width="24px" />
-            </div>
-            <div
-                class="align-self-center text-center"
-                :class="{ 'px-100': collapsed }">
-                <slot name="cta" />
-            </div>
-            <div class="align-self-center">
-                <es-button
-                    class="d-none d-md-inline w-100 w-md-auto"
-                    :class="{ 'mb-200': collapsed }"
-                    @click="openFilePicker">
-                    <slot name="buttonText">
-                        <p class="m-0">Browse files</p>
-                    </slot>
-                </es-button>
-                <es-button
-                    class="d-md-none w-100"
-                    @click="openFilePicker">
-                    <slot name="buttonText">
-                        <p class="m-0">Choose files</p>
-                    </slot>
-                </es-button>
-            </div>
+            aria-atomic="true"
+            aria-live="polite">
+            <small
+                v-if="showsError()"
+                :id="`${baseId}-error`"
+                class="d-block mt-50 text-danger">
+                <!-- a plain group doesn't support aria-invalid, so the message itself says it's an error -->
+                <span class="sr-only">Error: </span>
+                <slot
+                    v-if="hasError()"
+                    name="errorMessage" />
+                <template v-else> This field is required. </template>
+            </small>
         </div>
-        <div>
-            <slot name="helpText" />
-        </div>
-        <input
-            ref="fileInput"
-            type="file"
-            :accept="fileTypes.join(', ')"
-            style="display: none"
-            :multiple="multiple"
-            @change="onFileChanged($event)" />
     </div>
+    <es-file-input-box
+        v-else
+        ref="box"
+        v-bind="boxProps()"
+        @change="onFileChanged"
+        @drop="onDrop">
+        <template
+            v-for="name in boxSlots()"
+            :key="name"
+            #[name]>
+            <slot :name="name" />
+        </template>
+    </es-file-input-box>
 </template>

@@ -14,23 +14,68 @@ const propTableRows = [
         'fileTypes',
         'Array',
         '[]',
-        'An array of accepted mime types for a file. If no argument passed, all file types are ' +
-            'accepted. These mime types follow the IANA Media Types.',
+        'The MIME types to accept. Can include image/jpeg, image/png, image/gif and application/pdf. An empty array ' +
+            'accepts all four.',
     ],
     [
-        'maxFileSize',
+        'maxFileSizeMb',
         'Number',
         '25',
         'Max file size in MB. This is per file. Any file that exceeds this size will not be uploaded.',
     ],
-    ['collapsed', 'Boolean', 'false', 'In desktop view, determines whether the upload box is horizontally collapsed.'],
+    [
+        'compact',
+        'Boolean',
+        'false',
+        'Puts the icon, title and button in one row on desktop, which makes the box shorter.',
+    ],
     [
         'multiple',
         'Boolean',
         'true',
         'When true, allows multiple file selection. When false, restricts to single file selection.',
     ],
+    ['label', 'String', 'undefined', 'What to upload. Shown above the box. Needed when the file is required.'],
+    [
+        'required',
+        'Boolean',
+        'false',
+        'Shows a red asterisk next to the label, so it needs one, and makes a default error message available.',
+    ],
+    [
+        'state',
+        'Boolean | null',
+        'undefined',
+        'Specifies the validity of the input. Can be true (success), false (error), or null (not checked yet).',
+    ],
 ];
+
+// Name, Slot props, Description
+const slotTableRows = [
+    [
+        'cta',
+        'n/a',
+        "Title shown with the button. Says 'Upload your files' if you leave it out, or 'Upload your file' when only " +
+            'one is allowed. Also read out as the name of the box when there is no label.',
+    ],
+    ['buttonText', 'n/a', 'The text of the button.'],
+    ['helpText', 'n/a', 'Helper text shown below the button, such as the file types you accept.'],
+    [
+        'privacyText',
+        'n/a',
+        'A short note about who will see the file. Shown with a lock at the bottom of the box, and read out with the button.',
+    ],
+    ['errorMessage', 'n/a', "Error message shown below the box when 'state' is false."],
+];
+
+// error state example
+const receiptError = ref('Please add your receipt.');
+const onReceiptTooBig = (fileName: string) => {
+    receiptError.value = `${fileName} is too big. Please choose a file up to 1 MB.`;
+};
+const onReceiptWrongType = (fileName: string) => {
+    receiptError.value = `${fileName} isn't a PDF or PNG. Please choose another file.`;
+};
 
 const fileUploadEventListeners = [
     {
@@ -46,7 +91,7 @@ const fileUploadEventListeners = [
         description: 'If the user tries to upload a folder.',
     },
     {
-        name: '@file',
+        name: '@fileTypeError',
         payload: 'String',
         description:
             'If the file type of a file picked is not in the fileTypes array defined as a ' +
@@ -184,7 +229,9 @@ const handleClickHiddenInputButton = () => {
     <div>
         <h1>File input</h1>
 
-        <div class="mb-500">
+        <div class="my-500">
+            <h2 class="mb-50">Basic example</h2>
+            <p>By default, file input allows uploading multiple files.</p>
             <es-file-input
                 :upload-urls="uploadUrls"
                 :max-file-size-mb="10"
@@ -196,71 +243,76 @@ const handleClickHiddenInputButton = () => {
                 @upload-success="uploadSuccess"
                 @upload-failure="uploadFailure"
                 @file-data-read="fileDataRead">
-                <template #cta>
-                    <h2 class="d-none d-md-inline-block font-size-500 text-center my-200">
-                        Drag and drop your files or
-                    </h2>
-                    <p class="d-inline-block d-md-none my-200">
-                        <b>Don't forget:</b> Make sure to upload an image of both sides of your bill.
-                    </p>
-                </template>
                 <template #helpText>
-                    <p class="d-none d-md-inline-block mb-0 mt-200">Please upload your file as a PDF or PNG.</p>
-                    <p class="d-inline-block d-md-none mb-0 mt-200 font-size-sm">
-                        Please upload your file as a PDF or PNG.
-                    </p>
+                    <p class="mb-0 mt-100">PDF or PNG, up to 10 MB each</p>
                 </template>
             </es-file-input>
         </div>
         <div class="mb-500">
-            <h2 class="mb-50">Collapsed</h2>
-            <p class="mb-150">Only applicable on non-mobile devices (medium and up breakpoints).</p>
+            <h2 class="mb-50">Compact</h2>
+            <p class="mb-150">
+                This layout has the title and button share a row on medium screens and up. The privacy message is read
+                out with the button, so keep it to one short sentence without links. This also demonstrates how to only
+                allow one file to be selected.
+            </p>
             <es-file-input
-                :upload-urls="uploadUrls"
+                compact
                 :file-types="['image/png', 'application/pdf']"
-                :collapsed="true"
-                @file-size-error="fileSizeError"
-                @file-type-error="fileTypeError"
-                @file-is-a-folder-error="fileIsAFolderError"
-                @ready-to-upload="readyToUpload"
-                @upload-success="uploadSuccess"
-                @upload-failure="uploadFailure"
-                @file-data-read="fileDataRead">
-                <template #cta>
-                    <h3 class="d-none d-md-block mb-200 text-center">Drag and drop your files or</h3>
-                    <p class="d-block d-md-none text-center">
-                        <b>Don't forget:</b> Make sure to upload an image of both sides of your bill.
-                    </p>
-                </template>
-                <template #helpText>
-                    <p class="d-none d-md-block">Please upload your file as a PDF or PNG.</p>
-                    <p class="d-md-none mb-0">File types: PDF or PNG</p>
-                </template>
-            </es-file-input>
-        </div>
-        <div class="mb-500">
-            <h2 class="mb-50">Single file mode</h2>
-            <p class="mb-150">When <code>:multiple="false"</code> is set, only one file can be selected at a time.</p>
-            <es-file-input
-                :upload-urls="uploadUrls"
-                :file-types="['image/png', 'application/pdf']"
+                :max-file-size-mb="10"
                 :multiple="false"
                 @file-size-error="fileSizeError"
                 @file-type-error="fileTypeError"
                 @file-is-a-folder-error="fileIsAFolderError"
-                @ready-to-upload="readyToUpload"
-                @upload-success="uploadSuccess"
-                @upload-failure="uploadFailure"
-                @file-data-read="fileDataRead">
+                @ready-to-upload="readyToUpload">
                 <template #cta>
-                    <h2 class="d-none d-md-inline-block font-size-500 text-center my-200">
-                        Drag and drop your file or
-                    </h2>
-                    <p class="d-inline-block d-md-none my-200 text-center">Upload a single file</p>
+                    <p class="font-size-400 font-weight-bold mb-0">Upload a file</p>
                 </template>
                 <template #helpText>
-                    <p class="d-none d-md-inline-block mb-0 mt-200">Please upload one file as a PDF or PNG.</p>
-                    <p class="d-inline-block d-md-none mb-0 mt-200 font-size-sm">Single file: PDF or PNG</p>
+                    <p class="mb-0 mt-100">PDF or PNG, up to 10 MB</p>
+                </template>
+                <template #privacyText>Your file is shared only with your installers and EnergySage</template>
+            </es-file-input>
+        </div>
+        <div class="mb-500">
+            <h2 class="mb-50">Accepted file types</h2>
+            <p class="mb-150">
+                The file types allowed by the file input can be customized, and the help text can be updated to
+                describe what the input can take.
+            </p>
+            <es-file-input
+                :file-types="['image/jpeg', 'image/png']"
+                :max-file-size-mb="10"
+                @file-size-error="fileSizeError"
+                @file-type-error="fileTypeError"
+                @file-is-a-folder-error="fileIsAFolderError"
+                @ready-to-upload="readyToUpload">
+                <template #helpText>
+                    <p class="mb-0 mt-100">JPEG or PNG, up to 10 MB each</p>
+                </template>
+            </es-file-input>
+        </div>
+        <div class="mb-500">
+            <h2 class="mb-50">Error state</h2>
+            <p class="mb-150">
+                Say what went wrong and how to fix it. Try choosing a file over 1 MB, or dragging in one that isn't a
+                PDF or PNG. Add a label when the file is required or is one of several fields in a form, and otherwise
+                let the title in the box say what to upload.
+            </p>
+            <es-file-input
+                label="Your receipt"
+                :file-types="['image/png', 'application/pdf']"
+                :max-file-size-mb="1"
+                :multiple="false"
+                required
+                :state="!receiptError"
+                @file-size-error="onReceiptTooBig"
+                @file-type-error="onReceiptWrongType"
+                @ready-to-upload="receiptError = ''">
+                <template #helpText>
+                    <p class="mb-0 mt-100">PDF or PNG, up to 1 MB</p>
+                </template>
+                <template #errorMessage>
+                    {{ receiptError }}
                 </template>
             </es-file-input>
         </div>
@@ -281,15 +333,16 @@ const handleClickHiddenInputButton = () => {
                 </es-button>
                 to send it to us.
             </p>
-            <es-file-input
-                ref="hiddenInput"
-                class="sr-only"
-                :file-types="['image/png', 'application/pdf']"
-                :max-file-size-mb="10"
-                :multiple="false"
-                @file-size-error="fileSizeError"
-                @file-type-error="fileTypeError"
-                @ready-to-upload="handleHiddenInputReadyToUpload" />
+            <div class="d-none">
+                <es-file-input
+                    ref="hiddenInput"
+                    :file-types="['image/png', 'application/pdf']"
+                    :max-file-size-mb="10"
+                    :multiple="false"
+                    @file-size-error="fileSizeError"
+                    @file-type-error="fileTypeError"
+                    @ready-to-upload="handleHiddenInputReadyToUpload" />
+            </div>
             <div
                 v-if="!!hiddenInputFile"
                 class="d-none d-md-block">
@@ -340,6 +393,13 @@ const handleClickHiddenInputButton = () => {
         <div class="mb-500">
             <h2>EsFileInput props</h2>
             <ds-prop-table :rows="propTableRows" />
+        </div>
+        <div class="mb-500">
+            <h2>EsFileInput slots</h2>
+            <ds-prop-table
+                :columns="['Name', 'Slot props', 'Description']"
+                :rows="slotTableRows"
+                :widths="{ md: ['3', '3', '6'] }" />
         </div>
         <div class="mb-500">
             <h2>EsFileInput event listeners</h2>
