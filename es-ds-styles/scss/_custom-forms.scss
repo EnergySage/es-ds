@@ -6,10 +6,6 @@
 @use "variables";
 @use "vendor/rfs";
 
-// Embedded icons from Open Iconic.
-// Released under MIT and copyright 2014 Waybury.
-// https://useiconic.com/open
-
 
 // Checkboxes and radios
 //
@@ -44,6 +40,8 @@
   }
 
   &:focus-visible ~ .custom-control-label::before, &:has(.custom-radio-input:focus-visible) ~ .custom-control-label::before {
+    // forced colors drop the halo and paint this outline in its place
+    outline: variables.$input-focus-outline-width solid transparent;
     // the mixin is not used here to make sure there is feedback
     @if variables.$enable-shadows {
       box-shadow: variables.$input-box-shadow, variables.$custom-control-indicator-focus-box-shadow;
@@ -82,7 +80,15 @@
 
       &::before {
         background-color: variables.$custom-control-indicator-disabled-bg;
-        border-color: variables.$custom-control-label-disabled-color;
+        border-color: variables.$custom-control-indicator-disabled-border-color;
+      }
+
+      @media (forced-colors: active) {
+        color: GrayText;
+
+        &::before {
+          border-color: GrayText;
+        }
       }
     }
   }
@@ -119,7 +125,9 @@
     content: "" / "";
     background-color: variables.$custom-control-indicator-bg;
     border: variables.$custom-control-indicator-border-color solid variables.$custom-control-indicator-border-width;
+    box-shadow: variables.$custom-control-indicator-rest-box-shadow;
     @include box-shadow.box-shadow(variables.$custom-control-indicator-box-shadow);
+    @include transition.transition(variables.$custom-control-indicator-transition);
   }
 
   // Foreground (icon)
@@ -146,6 +154,10 @@
 .custom-checkbox {
   .custom-control-label::before {
     @include border-radius.border-radius(variables.$custom-checkbox-indicator-border-radius);
+  }
+
+  .custom-control-label::after {
+    background-size: variables.$custom-checkbox-indicator-bg-size;
   }
 
   .custom-control-input:checked ~ .custom-control-label {
@@ -175,8 +187,36 @@
     &:checked ~ .custom-control-label::before {
       @include gradients.gradient-bg(variables.$custom-control-indicator-checked-disabled-bg);
     }
-    &:indeterminate ~ .custom-control-label::before {
-      @include gradients.gradient-bg(variables.$custom-control-indicator-checked-disabled-bg);
+    &:indeterminate ~ .custom-control-label {
+      &::before {
+        border-color: variables.$custom-control-indicator-disabled-border-color;
+        @include gradients.gradient-bg(variables.$custom-control-indicator-checked-disabled-bg);
+      }
+      &::after {
+        background-image: functions.escape-svg(variables.$custom-checkbox-indicator-icon-indeterminate-disabled);
+      }
+    }
+  }
+
+  // forced colors keep an icon's own color, so the icon is a mask over the theme's color instead
+  @media (forced-colors: active) {
+    .custom-control-input:checked ~ .custom-control-label::after,
+    .custom-control-input:indeterminate ~ .custom-control-label::after {
+      background: CanvasText;
+      mask: functions.escape-svg(variables.$custom-checkbox-indicator-icon-checked) center / variables.$custom-checkbox-indicator-bg-size no-repeat;
+    }
+
+    .custom-control-input:indeterminate ~ .custom-control-label::after {
+      mask-image: functions.escape-svg(variables.$custom-checkbox-indicator-icon-indeterminate);
+    }
+
+    .custom-control-input:disabled:checked ~ .custom-control-label::after,
+    .custom-control-input:disabled:indeterminate ~ .custom-control-label::after {
+      background: GrayText;
+    }
+
+    .custom-control-input:disabled:indeterminate ~ .custom-control-label::before {
+      border-color: GrayText;
     }
   }
 }
@@ -191,12 +231,23 @@
     border-radius: variables.$custom-radio-indicator-border-radius;
   }
 
+  .custom-control-input:not(:disabled) ~ .custom-control-label::before {
+    border-color: variables.$custom-radio-indicator-border-color;
+  }
+
+  // the dot is always there, and scales in when its radio is checked
+  .custom-control-label::after {
+    background-image: functions.escape-svg(variables.$custom-radio-indicator-icon-checked);
+    transform: scale(0);
+    @include transition.transition(transform .12s ease);
+  }
+
   .custom-control-input:checked ~ .custom-control-label {
     &::before {
       background-color: variables.$custom-control-indicator-bg;
     }
     &::after {
-      background-image: functions.escape-svg(variables.$custom-radio-indicator-icon-checked);
+      transform: scale(1);
     }
   }
 
@@ -206,6 +257,18 @@
     }
     &::after {
       background-image: functions.escape-svg(variables.$custom-radio-indicator-icon-checked-disabled);
+    }
+  }
+
+  // forced colors keep an icon's own color, so the icon is a mask over the theme's color instead
+  @media (forced-colors: active) {
+    .custom-control-label::after {
+      background: CanvasText;
+      mask: functions.escape-svg(variables.$custom-radio-indicator-icon-checked) center / variables.$custom-control-indicator-bg-size no-repeat;
+    }
+
+    .custom-control-input:disabled:checked ~ .custom-control-label::after {
+      background: GrayText;
     }
   }
 }
@@ -561,7 +624,6 @@
   }
 }
 
-.custom-control-label::before,
 .custom-file-label,
 .custom-select {
   @include transition.transition(variables.$custom-forms-transition);

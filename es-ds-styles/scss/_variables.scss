@@ -71,6 +71,64 @@ $oranges: map.merge(
   $oranges
 );
 
+// Red
+$red-50:  #faeaec !default;
+$red-100: #f6dadd !default;
+$red-200: #f1c5ca !default;
+$red-300: #e89ca5 !default;
+$red-400: #de737f !default;
+$red-500: #d44a5a !default;
+$red-600: #b52b3b !default;
+$red-700: #942330 !default;
+$red-800: #6b1923 !default;
+$red-900: #3e0f14 !default;
+
+$reds: () !default;
+$reds: map.merge(
+  (
+    "red-50": $red-50,
+    "red-100": $red-100,
+    "red-200": $red-200,
+    "red-300": $red-300,
+    "red-400": $red-400,
+    "red-500": $red-500,
+    "red-600": $red-600,
+    "red-700": $red-700,
+    "red-800": $red-800,
+    "red-900": $red-900,
+  ),
+  $reds
+);
+
+// Green
+$green-50:  #eafaf3 !default;
+$green-100: #daf6e9 !default;
+$green-200: #c5f1dd !default;
+$green-300: #9ce8c4 !default;
+$green-400: #73deac !default;
+$green-500: #4ad493 !default;
+$green-600: #2bb575 !default;
+$green-700: #22905d !default;
+$green-800: #176340 !default;
+$green-900: #0c3120 !default;
+
+$greens: () !default;
+$greens: map.merge(
+  (
+    "green-50": $green-50,
+    "green-100": $green-100,
+    "green-200": $green-200,
+    "green-300": $green-300,
+    "green-400": $green-400,
+    "green-500": $green-500,
+    "green-600": $green-600,
+    "green-700": $green-700,
+    "green-800": $green-800,
+    "green-900": $green-900,
+  ),
+  $greens
+);
+
 // Neutrals
 $gray-50:  #f1f3fb !default;
 $gray-100: #eaecf4 !default;
@@ -100,10 +158,10 @@ $neutrals: map.merge(
   $neutrals
 );
 
-// Success
-$success-50:  #ccedd8 !default;
-$success-500: #80ce97 !default;
-$success-900: #00a759 !default;
+// Success: legacy names for the closest greens; success-900 takes the closest one that passes 4.5:1 as text on white
+$success-50:  $green-200 !default;
+$success-500: $green-400 !default;
+$success-900: $green-800 !default;
 
 $success-colors: () !default;
 $success-colors: map.merge(
@@ -130,10 +188,10 @@ $warning-colors: map.merge(
   $warning-colors
 );
 
-// Error
-$error-50:  #f7d7db !default;
-$error-500: #efa6af !default;
-$error-900: #de3c50 !default;
+// Error: legacy names for the closest reds; error-900 takes the closest one that passes 4.5:1 as text on white
+$error-50:  $red-100 !default;
+$error-500: $red-300 !default;
+$error-900: $red-600 !default;
 
 $error-colors: () !default;
 $error-colors: map.merge(
@@ -1070,7 +1128,7 @@ $btn-border-radius-lg:        $border-radius !default; // not currently used
 $btn-border-radius-sm:        $border-radius !default; // not currently used
 // fusv-enable
 
-$btn-transition:              color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out, outline .15s ease-in-out !default;
+$btn-transition:              color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out, outline-color .15s ease-in-out !default;
 
 
 // Forms
@@ -1115,6 +1173,12 @@ $input-focus-border-color:              $medium-blue !default;
 $input-focus-color:                     $input-color !default;
 $input-focus-width:                     $input-btn-focus-width !default;
 $input-focus-box-shadow:                $input-btn-focus-box-shadow !default;
+// the design's glow under the field; decoration only, since the outline is what meets contrast
+$input-focus-glow:                      0 5px 10px $blue-100 !default;
+// the keyboard focus indicator: 7.8:1 on white, 5.7:1 against the glow, and kept on invalid fields
+$input-focus-outline-width:             .125rem !default;
+$input-focus-outline-color:             $blue-600 !default;
+$input-focus-outline-offset:            .125rem !default;
 
 $input-placeholder-color:               $gray-600 !default;
 $input-plaintext-color:                 $body-color !default;
@@ -1129,7 +1193,7 @@ $input-height:                          $input-btn-height !default;
 $input-height-sm:                       functions.add($input-line-height-sm * 1em, functions.add($input-padding-y-sm * 2, $input-height-border, false)) !default;
 $input-height-lg:                       functions.add($input-line-height-lg * 1em, functions.add($input-padding-y-lg * 2, $input-height-border, false)) !default;
 
-$input-transition:                      border-color .15s ease-in-out, box-shadow .15s ease-in-out !default;
+$input-transition:                      border-color .15s ease-in-out, box-shadow .15s ease-in-out, outline-color .15s ease-in-out !default;
 
 $form-text-margin-top:                  .25rem !default;
 
@@ -1153,7 +1217,7 @@ $custom-control-gutter:                 1rem !default;
 $custom-control-spacer-x:               2rem !default;
 $custom-control-cursor:                 null !default;
 
-$custom-control-indicator-size:         1rem !default;
+$custom-control-indicator-size:         1.25rem !default;
 $custom-control-indicator-bg:           $input-bg !default;
 
 $custom-control-indicator-bg-size:      50% 50% !default;
@@ -1164,7 +1228,8 @@ $custom-control-indicator-border-width: 2px !default;
 $custom-control-label-color:            null !default;
 
 $custom-control-indicator-disabled-bg:          $white !default;
-$custom-control-label-disabled-color:           $gray-500 !default;
+$custom-control-indicator-disabled-border-color: $gray-500 !default;
+$custom-control-label-disabled-color:           $gray-600 !default;
 
 $custom-control-indicator-checked-color:        $component-active-color !default;
 $custom-control-indicator-checked-bg:           $component-active-bg !default;
@@ -1173,30 +1238,38 @@ $custom-control-indicator-checked-disabled-bg:  $white !default;
 $custom-control-indicator-checked-box-shadow:   null !default;
 $custom-control-indicator-checked-border-color: $custom-control-indicator-checked-bg !default;
 
-$custom-control-indicator-hover-box-shadow:     0 0 0 10px $blue-50 !default;
+// the halo keeps one size and changes only its color, so it fades instead of growing
+$custom-control-indicator-rest-box-shadow:      0 0 0 .5rem transparent !default;
+$custom-control-indicator-hover-box-shadow:     0 0 0 .5rem $blue-100 !default;
+$custom-control-indicator-transition:           background-color .12s ease, border-color .12s ease, box-shadow .12s ease !default;
 
-$custom-control-indicator-focus-box-shadow:     0 0 0 10px $blue-300 !default;
+// the halo is the focus indicator, so its color has to be 3:1 against the page: 3.28:1 on white
+$custom-control-indicator-focus-box-shadow:     0 0 0 .5rem $blue-400 !default;
 $custom-control-indicator-focus-border-color:   $input-focus-border-color !default;
 
-$custom-control-indicator-active-color:         $component-active-color !default;
-$custom-control-indicator-active-bg:            $white !default;
+$custom-control-indicator-active-color:         null !default;
+$custom-control-indicator-active-bg:            null !default;
 
-$custom-control-indicator-active-box-shadow:    0 0 0 10px $blue-50 !default;
-$custom-control-indicator-active-border-color:  $custom-control-indicator-border-color !default;
+$custom-control-indicator-active-box-shadow:    $custom-control-indicator-hover-box-shadow !default;
+$custom-control-indicator-active-border-color:  null !default;
 
-$custom-checkbox-indicator-border-radius:         0.125rem !default;
-$custom-checkbox-indicator-icon-checked:          url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='7 8 10 8'><path fill-rule='evenodd' clip-rule='evenodd' d='M16.723 8.237a.94.94 0 0 1 .053 1.277l-5.366 6.193a.834.834 0 0 1-.611.293.83.83 0 0 1-.622-.264L7.25 12.639a.94.94 0 0 1 0-1.278.821.821 0 0 1 1.207 0l2.297 2.43 4.763-5.498a.821.821 0 0 1 1.206-.056Z' fill='#{$custom-control-indicator-checked-color}'/></svg>") !default;
-$custom-checkbox-indicator-icon-checked-disabled: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='7 8 10 8'><path fill-rule='evenodd' clip-rule='evenodd' d='M16.723 8.237a.94.94 0 0 1 .053 1.277l-5.366 6.193a.834.834 0 0 1-.611.293.83.83 0 0 1-.622-.264L7.25 12.639a.94.94 0 0 1 0-1.278.821.821 0 0 1 1.207 0l2.297 2.43 4.763-5.498a.821.821 0 0 1 1.206-.056Z' fill='#{$custom-control-label-disabled-color}'/></svg>") !default;
+$custom-checkbox-indicator-border-radius:         .25rem !default;
+$custom-checkbox-indicator-bg-size:               80% 80% !default;
+// the regular-weight Phosphor check and minus, the same icons as <icon-check> and <icon-minus>
+$custom-checkbox-indicator-icon-checked:          url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'><path d='M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z' fill='#{$custom-control-indicator-checked-color}'/></svg>") !default;
+$custom-checkbox-indicator-icon-checked-disabled: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'><path d='M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z' fill='#{$custom-control-indicator-disabled-border-color}'/></svg>") !default;
 
 $custom-checkbox-indicator-indeterminate-bg:           $component-active-bg !default;
 $custom-checkbox-indicator-indeterminate-color:        $custom-control-indicator-checked-color !default;
-$custom-checkbox-indicator-icon-indeterminate:         url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'><path stroke='#{$custom-checkbox-indicator-indeterminate-color}' d='M0 2h4'/></svg>") !default;
+$custom-checkbox-indicator-icon-indeterminate:          url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'><path d='M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z' fill='#{$custom-checkbox-indicator-indeterminate-color}'/></svg>") !default;
+$custom-checkbox-indicator-icon-indeterminate-disabled: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'><path d='M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z' fill='#{$custom-control-indicator-disabled-border-color}'/></svg>") !default;
 $custom-checkbox-indicator-indeterminate-box-shadow:   null !default;
 $custom-checkbox-indicator-indeterminate-border-color: $custom-checkbox-indicator-indeterminate-bg !default;
 
 $custom-radio-indicator-border-radius:          50% !default;
+$custom-radio-indicator-border-color:           $dark-blue !default;
 $custom-radio-indicator-icon-checked:           url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='7 7 10 10'><circle cx='12' cy='12' r='5' fill='#{$custom-control-indicator-checked-bg}'/></svg>") !default;
-$custom-radio-indicator-icon-checked-disabled:  url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='7 7 10 10'><circle cx='12' cy='12' r='5' fill='#{$custom-control-label-disabled-color}'/></svg>") !default;
+$custom-radio-indicator-icon-checked-disabled:  url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='7 7 10 10'><circle cx='12' cy='12' r='5' fill='#{$custom-control-indicator-disabled-border-color}'/></svg>") !default;
 
 $custom-switch-width:                           $custom-control-indicator-size * 1.75 !default;
 $custom-switch-indicator-border-radius:         $custom-control-indicator-size * .5 !default;
@@ -1328,10 +1401,10 @@ $zindex-tooltip:                    1070 !default;
 
 $verification-code-dimension-xs:       3.5rem !default;
 $verification-code-dimension-lg:       5rem !default;
-$verification-code-border:             2px solid $gray-200;
+$verification-code-border:             $input-border-width solid $input-border-color !default;
 $verification-code-border-radius:      $border-radius-sm !default;
 $verification-code-shadow:             0px 4px 12px 0px $gray-50;
-$verification-code-focus-border-color: $blue-200;
+$verification-code-focus-border-color: $input-focus-border-color !default;
 
 // Accordions
 

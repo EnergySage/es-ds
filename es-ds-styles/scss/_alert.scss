@@ -103,22 +103,22 @@
 
   &.alert-danger {
     .icon-wrapper {
-      color: variables.$error-900;
+      color: variables.$red-600;
 
       &::before {
-        box-shadow: 0 0 0 4px variables.$error-50,
-          0 0 0 6px variables.$error-500 inset;
+        box-shadow: 0 0 0 4px variables.$red-100,
+          0 0 0 6px variables.$red-300 inset;
       }
     }
   }
 
   &.alert-success {
     .icon-wrapper {
-      color: variables.$success-900;
+      color: variables.$green-700;
 
       &::before {
-        box-shadow: 0 0 0 4px variables.$success-50,
-          0 0 0 6px variables.$success-500 inset;
+        box-shadow: 0 0 0 4px variables.$green-100,
+          0 0 0 6px variables.$green-400 inset;
       }
     }
   }

@@ -71,6 +71,16 @@
   @include bg-colors($color, $value);
 }
 
+// reds
+@each $color, $value in variables.$reds {
+  @include bg-colors($color, $value);
+}
+
+// greens
+@each $color, $value in variables.$greens {
+  @include bg-colors($color, $value);
+}
+
 // success colors
 @each $color, $value in variables.$success-colors {
   @include bg-colors($color, $value);

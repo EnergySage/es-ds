@@ -137,7 +137,7 @@ onMounted(async () => {
                     v-model="apple"
                     name="fruit"
                     @change="handleOptionChange">
-                    <div>Apple <span class="font-italic text-error-900">*</span></div>
+                    <div>Apple <span class="font-italic text-red-600">*</span></div>
                     <div class="font-size-sm text-gray-700">Malus domestica</div>
                 </es-form-checkbox>
                 <es-form-checkbox
@@ -145,7 +145,7 @@ onMounted(async () => {
                     v-model="banana"
                     name="fruit"
                     @change="handleOptionChange">
-                    <div>Banana <span class="font-italic text-error-900">*</span></div>
+                    <div>Banana <span class="font-italic text-red-600">*</span></div>
                     <div class="font-size-sm text-gray-700">Musa acuminata</div>
                 </es-form-checkbox>
                 <es-form-checkbox
@@ -153,7 +153,7 @@ onMounted(async () => {
                     v-model="cherry"
                     name="fruit"
                     @change="handleOptionChange">
-                    <div>Cherry <span class="font-italic text-error-900">*</span></div>
+                    <div>Cherry <span class="font-italic text-red-600">*</span></div>
                     <div class="font-size-sm text-gray-700">Prunus avium</div>
                 </es-form-checkbox>
             </div>

@@ -3,6 +3,7 @@
 @use "mixins/border-radius";
 @use "mixins/box-shadow";
 @use "mixins/breakpoints";
+@use "mixins/focus-outline";
 @use "mixins/forms";
 @use "mixins/transition";
 @use "variables";
@@ -31,6 +32,7 @@
   background-color: variables.$input-bg;
   background-clip: padding-box;
   border: variables.$input-border-width solid variables.$input-border-color;
+  @include focus-outline.focus-outline-at-rest;
 
   // Note: This has no effect on <select>s in some browsers, due to the limited stylability of `<select>`s in CSS.
   @include border-radius.border-radius(variables.$input-border-radius, 0);

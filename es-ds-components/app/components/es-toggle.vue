@@ -50,10 +50,10 @@ withDefaults(defineProps<Props>(), {
     align-items: center;
 
     .es-toggle[data-disabled] ~ .es-toggle-label {
-        opacity: 0.5;
+        color: variables.$custom-control-label-disabled-color;
 
-        :deep(*) {
-            opacity: inherit;
+        @media (forced-colors: active) {
+            color: GrayText;
         }
     }
 }
@@ -65,11 +65,22 @@ withDefaults(defineProps<Props>(), {
 
 .es-toggle {
     position: relative;
+    /* a long label would squash the track */
+    flex: none;
     width: 40px;
     height: 20px;
     border-radius: 68px;
-    background-color: variables.$gray-400;
-    border: 2px solid variables.$gray-400;
+    background-color: variables.$gray-300;
+    border: 2px solid variables.$gray-300;
+
+    @media not (prefers-reduced-motion) {
+        transition: variables.$custom-control-indicator-transition;
+    }
+
+    // forced colors drop the halo and paint this outline in its place
+    &:focus-visible {
+        outline: variables.$input-focus-outline-width solid transparent;
+    }
 
     // Active checked state
     &[data-state='checked']:not([data-disabled]) {
@@ -100,8 +111,14 @@ withDefaults(defineProps<Props>(), {
     left: -2px;
     border: 2px solid variables.$blue-900;
     background-color: variables.$white;
-    transition: all 0.2s ease;
+    box-shadow: variables.$custom-control-indicator-rest-box-shadow;
     cursor: pointer;
+
+    @media not (prefers-reduced-motion) {
+        transition:
+            transform 0.12s ease,
+            variables.$custom-control-indicator-transition;
+    }
 
     // Checked state
     .es-toggle[data-state='checked'] & {
@@ -123,15 +140,26 @@ withDefaults(defineProps<Props>(), {
         }
     }
 
-    // Hover state
-    .es-toggle:hover:not([data-disabled]) & {
-        box-shadow: 0 0 0 9px variables.$blue-50;
+    // Hover and active (clicked) state
+    .es-toggle:hover:not([data-disabled]) &,
+    .es-toggle:active:not([data-disabled]) & {
+        box-shadow: variables.$custom-control-indicator-hover-box-shadow;
     }
 
-    // Focus state and active (clicked) state
-    .es-toggle:focus-visible:not([data-disabled]) &,
-    .es-toggle:active:not([data-disabled]) & {
-        box-shadow: 0 0 0 9px rgba(133, 178, 255, 0.85);
+    // Focus state
+    .es-toggle:focus-visible:not([data-disabled]) & {
+        box-shadow: variables.$custom-control-indicator-focus-box-shadow;
+    }
+
+    // forced colors drop the track's fill, so a filled thumb shows that the toggle is on
+    @media (forced-colors: active) {
+        .es-toggle[data-state='checked'] & {
+            background-color: ButtonText;
+        }
+
+        .es-toggle[data-disabled] &[data-state='checked'] {
+            background-color: GrayText;
+        }
     }
 }
 </style>

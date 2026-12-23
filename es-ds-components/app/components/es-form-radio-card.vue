@@ -51,6 +51,7 @@ const isChecked = computed(() => props.value === model.value);
 
 <style lang="scss" scoped>
 @use '@energysage/es-ds-styles/scss/mixins/breakpoints' as breakpoints;
+@use '@energysage/es-ds-styles/scss/mixins/focus-outline' as focus-outline;
 @use '@energysage/es-ds-styles/scss/variables' as variables;
 @use 'sass:math';
 
@@ -115,7 +116,8 @@ $inner-circle-translate-y-from-top-desktop: $inner-circle-translate-x-from-left-
         background-color 0.15s ease-in-out,
         border-color 0.15s ease-in-out,
         box-shadow 0.15s ease-in-out,
-        outline 0.15s ease-in-out;
+        outline-color 0.15s ease-in-out;
+    @include focus-outline.focus-outline-at-rest;
 
     @include breakpoints.media-breakpoint-up(lg) {
         font-size: variables.$font-size-400;
@@ -174,8 +176,7 @@ $inner-circle-translate-y-from-top-desktop: $inner-circle-translate-x-from-left-
     }
 
     &:has(input:focus-visible) {
-        outline: 2px solid variables.$blue-600;
-        outline-offset: 2px;
+        @include focus-outline.focus-outline;
     }
 
     /* mousedown/touchstart state */

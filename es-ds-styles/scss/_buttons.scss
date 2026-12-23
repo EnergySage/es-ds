@@ -1,6 +1,7 @@
 @use "sass:map";
 @use "mixins/box-shadow";
 @use "mixins/buttons";
+@use "mixins/focus-outline";
 @use "mixins/hover";
 @use "mixins/transition";
 @use "variables";
@@ -26,6 +27,8 @@
   user-select: none;
   background-color: transparent;
   border: variables.$btn-border-width solid transparent;
+  @include focus-outline.focus-outline-at-rest;
+
   @include buttons.button-size(variables.$btn-padding-y, variables.$btn-padding-x, variables.$btn-font-size, variables.$btn-line-height, variables.$btn-border-radius);
   /* this mixin already handles prefers-reduced-motion */
   @include transition.transition(variables.$btn-transition);
@@ -39,6 +42,11 @@
   &.focus {
     outline: 0;
     box-shadow: variables.$btn-focus-box-shadow;
+  }
+
+  // reboot's `outline: 0` on mouse focus resets the color to currentColor, which would fade out on blur
+  &:focus:not(:focus-visible) {
+    outline-color: transparent;
   }
 
   // Disabled comes first so active can properly restyle
@@ -115,7 +123,7 @@ fieldset:disabled a.btn {
   color: variables.$link-color;
   text-decoration: variables.$link-decoration;
   /* this mixin already handles prefers-reduced-motion */
-  @include transition.transition(color .15s, ease-in-out, outline .15s ease-in-out);
+  @include transition.transition(color .15s ease-in-out, outline-color .15s ease-in-out);
 
   @include hover.hover() {
     color: variables.$link-hover-color;
