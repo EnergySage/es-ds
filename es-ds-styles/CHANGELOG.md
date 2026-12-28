@@ -1,5 +1,16 @@
 # Changelog
 
+## [10.0.0](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v9.0.0...es-ds-styles-v10.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* upgrade Nuxt to 4.7.1 and refresh dependencies ([#1828](https://github.com/EnergySage/es-ds/issues/1828))
+
+### Features
+
+* upgrade Nuxt to 4.7.1 and refresh dependencies ([#1828](https://github.com/EnergySage/es-ds/issues/1828)) ([12f3a93](https://github.com/EnergySage/es-ds/commit/12f3a93ce1ee5068aab7b031e6f5f13d832518aa))
+
 ## [9.0.0](https://github.com/EnergySage/es-ds/compare/es-ds-styles-v8.0.4...es-ds-styles-v9.0.0) (2026-12-16)
 
 
