@@ -37,7 +37,7 @@ Don't hardcode the overlap list — re-derive it from the current `package.json`
 
 ## Scope
 
-This skill operates on the three packages at the repo root: `es-ds-styles`, `es-ds-components`, `es-ds-docs`. The `e2e/` directory has its own `package.json` but is **out of scope** — leave it alone unless the user explicitly asks otherwise.
+This skill operates on the three packages at the repo root: `es-ds-styles`, `es-ds-components`, `es-ds-docs`.
 
 ---
 
